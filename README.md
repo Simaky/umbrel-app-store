@@ -43,15 +43,13 @@ game servers. You don't need to open any ports on your home router. See [Newt se
 
 ### Lampac
 
-| App | Lampac and Lampa web app | TorrServer |
-| --- | --- | --- |
-| [Lampac](simaky-lampac) | `9118` | `8090` |
+| App | Lampac and Lampa web app | TorrServer | Jackett |
+| --- | --- | --- | --- |
+| [Lampac](simaky-lampac) | `9118` | `8090` | `9117` |
 
 Lampac finds where to watch what you pick in [Lampa](https://github.com/yumata/lampa): 70+ online
 sources, including Rezka and Ukrainian sources from
-[lampac-ukraine](https://github.com/lampame/lampac-ukraine), and torrents from Toloka, Rutor, NNM-Club
-and other trackers. Ukrainian sources and Rezka come first; Russian, Georgian and 18+ sources are off.
-Torrents stream through
+[lampac-ukraine](https://github.com/lampame/lampac-ukraine), and torrents. Torrents stream through
 TorrServer without downloading the whole file. TorrServer keeps its cache in RAM, so streaming doesn't
 wear out the SSD. See [Lampac setup](#lampac-setup).
 
@@ -92,25 +90,23 @@ The setup page is behind the umbrelOS login, because it stores the site secret.
 ## Lampac setup
 
 1. **Browser:** open the app in umbrelOS, or go to `http://umbrel.local:9118`.
-2. **Android TV, Android:** install the [Lampa app](https://github.com/lampa-app/LAMPA/releases) and set
-   its address to `http://umbrel.local:9118`. The sources, torrent search and TorrServer are set up for
-   you.
+2. **Android TV, Android, iOS:** install Lampa. In **Settings → Plugins** add
+   `http://umbrel.local:9118/online.js`. In **Settings → TorrServer** set
+   `http://umbrel.local:8090`.
 3. **Samsung or LG TV:** install `http://umbrel.local:9118/samsung.wgt` or
    `http://umbrel.local:9118/lg.ipk`.
-4. **Toloka and Rutracker:** these trackers need an account. Add your login to `data/lampac/init.conf`
-   under `JacRed` → `Jackett` → `Toloka` (or `Rutracker`) → `login`. Public trackers work without one.
+4. **Toloka and other trackers:** open Jackett at `http://umbrel.local:9117`, click **Add indexer**,
+   pick **Toloka** and enter your Toloka login. Results show up in Lampa under the **Торренти** source.
 
-In Lampa, **Watch → Online** opens the best source for the title; switch it with **Source**, and pick a
-dub with **Filter**. **Watch → Torrents** lists releases from all trackers, with size and seeders.
-
-If a device can't find `umbrel.local`, use your Umbrel's IP address instead.
+If a device can't find `umbrel.local`, use your Umbrel's IP address instead. For the torrent source,
+also change `torrs` in `data/lampac/init.conf`.
 
 Settings live in `data/lampac/init.conf` in the app's data folder. Lampac reloads it without a restart.
 Some sources need an account or a token there, for example `"Rezka": { "enable": true, "premium": true }`.
 See the [provider docs](https://docs.lampac.dev/providers/overview).
 
-Lampac and TorrServer have no login by default and are reachable from your home network. Don't
-forward their ports to the internet. To use Lampac outside your home, turn on its access control (`accsdb`)
+Lampac and Jackett have no login by default and are reachable from your home network. Don't forward
+their ports to the internet. To use Lampac outside your home, turn on its access control (`accsdb`)
 first.
 
 ## How it works
@@ -151,13 +147,14 @@ Game server files are stored in the app's data folder: `app-data/<app-id>/data/w
 
 | Container | What it does |
 | --- | --- |
-| `web` | Lampac NextGen with the Lampa web app and torrent search (JacRed). Downloads the lampac-ukraine modules on every start |
+| `web` | Lampac NextGen with the Lampa web app. Downloads the lampac-ukraine modules on every start |
 | `torrserver` | TorrServer. Streams torrents with a RAM cache |
+| `jackett` | Jackett. Searches torrent trackers for the JackTor source |
 | `setup` | Runs once on every start, then exits |
 
 On the first start, `setup` creates `data/lampac/init.conf` from `init.conf.template`, writes the Lampac
-root password (the app password), and sets TorrServer to a 512 MB RAM cache with disk cache off.
-`lampainit-invc.js` gives every Lampa client the TorrServer address and the Ukrainian interface. Your later changes to `init.conf` and the TorrServer settings are
+root password (the app password), adds the Jackett API key to `init.conf`, and sets TorrServer to a
+512 MB RAM cache with disk cache off. Your later changes to `init.conf` and the TorrServer settings are
 kept.
 
 ## Pterodactyl tips
@@ -181,8 +178,8 @@ You can also start it by hand from the **Actions** tab. It runs
 [`scripts/update-apps.ps1`](scripts/update-apps.ps1), which:
 
 1. Finds the newest release for each app: `pterodactyl/panel` and `pterodactyl/wings` for
-   Pterodactyl, `fosrl/newt` for Newt, and `lampac-nextgen/lampac` and `YouROK/TorrServer` (MatriX
-   releases) for Lampac.
+   Pterodactyl, `fosrl/newt` for Newt, and `lampac-nextgen/lampac`, `YouROK/TorrServer` (MatriX
+   releases) and `linuxserver/docker-jackett` for Lampac.
 2. Checks that the image is published for both amd64 and arm64. If it isn't yet, it tries again
    on the next run.
 3. Pins the image by its digest in `docker-compose.yml`.
@@ -193,8 +190,8 @@ You can also start it by hand from the **Actions** tab. It runs
    TorrServer caches in RAM only and Lampac serves the Lampa plugin.
 6. Commits and pushes the update to `main`.
 
-umbrelOS then offers the update on your Umbrel. When only Wings changes, or only TorrServer in
-Lampac, the version gets a `-patch.N` suffix, so umbrelOS still sees a new version.
+umbrelOS then offers the update on your Umbrel. When only Wings changes, or only TorrServer or
+Jackett in Lampac, the version gets a `-patch.N` suffix, so umbrelOS still sees a new version.
 
 The [Test apps](.github/workflows/test-apps.yml) workflow runs the same smoke test on every push
 and pull request.
@@ -222,7 +219,6 @@ Repository layout:
 ├── simaky-lampac/                 # Lampac app
 │   ├── setup.sh                   # Writes configs and the TorrServer RAM cache
 │   ├── init.conf.template         # First init.conf for Lampac
-│   ├── lampainit-invc.js          # Lampa client defaults
 │   └── repository.yaml            # Ukrainian modules (lampac-ukraine)
 ├── scripts/
 │   ├── update-apps.ps1            # Release updater
@@ -263,6 +259,6 @@ Problems with Pterodactyl or Pangolin themselves belong in the
 This repository is released under the [MIT License](LICENSE).
 
 Pterodactyl is made by [Pterodactyl Software](https://pterodactyl.io) (MIT). Pangolin and Newt are
-made by [Fossorial](https://github.com/fosrl); Newt is AGPL-3.0. Lampac NextGen (AGPL-3.0)
-and TorrServer (GPL-3.0) are made by their own authors. This store is not affiliated
+made by [Fossorial](https://github.com/fosrl); Newt is AGPL-3.0. Lampac NextGen (AGPL-3.0),
+TorrServer (GPL-3.0) and Jackett (GPL-2.0) are made by their own authors. This store is not affiliated
 with Pterodactyl, Fossorial, Lampac, Umbrel or any content source.

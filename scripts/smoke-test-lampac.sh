@@ -15,7 +15,7 @@ export APP_PASSWORD="smoke-test-password-0123456789"
 export DEVICE_DOMAIN_NAME="umbrel.local"
 
 cp -r "$root/$app" "$APP_DATA_DIR"
-# Setup runs as 1000:1000, like the umbrel user owns app data.
+# Setup and Jackett run as 1000:1000, like the umbrel user owns app data.
 chmod -R a+rwX "$APP_DATA_DIR/data"
 
 # umbrelOS injects app_proxy and names containers <app-id>_<service>_1.
@@ -51,12 +51,22 @@ compose logs setup 2>&1 | grep -q 'Setup finished'
 
 echo "Checking setup wrote the configs."
 sudo grep -qx "$APP_PASSWORD" "$APP_DATA_DIR/data/lampac/passwd"
-sudo cmp "$conf" "$APP_DATA_DIR/init.conf.template"
-sudo python3 -m json.tool "$conf" >/dev/null
+sudo grep -q '"torrs": \["http://umbrel.local:8090"\]' "$conf"
+sudo grep -q '"jackett": "http://simaky-lampac_jackett_1:9117"' "$conf"
+if sudo grep -q '__' "$conf"; then
+  echo "init.conf still has placeholders:" >&2
+  sudo grep '__' "$conf" >&2
+  exit 1
+fi
+# Lampac and Jackett both parse these as JSON.
+sudo cat "$conf" | python3 -m json.tool >/dev/null
 
 echo "Checking TorrServer caches in RAM only."
 sets=$(curl -fsS -H 'Content-Type: application/json' -d '{"action":"get"}' http://127.0.0.1:8090/settings)
 echo "$sets" | python3 -c 'import json, sys; s = json.load(sys.stdin); assert s["UseDisk"] is False, s; assert s["CacheSize"] == 512 * 1024 * 1024, s'
+
+echo "Checking Jackett answers on port 9117."
+curl -fsS -o /dev/null http://127.0.0.1:9117/UI/Login
 
 echo "Checking Lampac serves the Lampa plugin."
 # The first start downloads the Lampa web app and compiles modules.
@@ -69,13 +79,6 @@ curl -fsS -o "$work/online.js" http://127.0.0.1:19118/online.js
 [ -s "$work/online.js" ]
 curl -fsS "http://127.0.0.1:19118/version?type=hash"
 echo
-
-echo "Checking Lampa clients get the TorrServer address."
-curl -fsS -o "$work/lampainit.js" http://127.0.0.1:19118/lampainit.js
-grep -q 'umbrelTorrServerUrl' "$work/lampainit.js"
-
-echo "Checking torrent search (JacRed) answers."
-curl -fsS -o /dev/null "http://127.0.0.1:19118/api/v2.0/indexers/all/results?query=test"
 
 echo "Checking a restart keeps the existing configuration."
 before=$(sudo sha256sum "$conf")

@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.91.1-patch.1"
+version: "1.91.1-patch.2"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -15,22 +15,22 @@ description: >-
   watching doesn't wear out your SSD.
 
 
-  This app bundles everything: Lampac with the Lampa web app, TorrServer, torrent search across trackers
-  (Toloka, Rutor, NNM-Club and more), and the Ukrainian modules from lampac-ukraine. Lampa opens the best
-  Ukrainian source first: Makhno, Uaflix, Rezka, UaKino.
+  This app bundles everything: Lampac with the Lampa web app, TorrServer, Jackett for torrent search, and the
+  Ukrainian modules from lampac-ukraine.
 
 
   How to watch:
 
   - In a browser: open this app.
 
-  - On Android TV and Android: install the Lampa app and set its address to http://umbrel.local:9118. The
-  sources and TorrServer are set up for you.
+  - On Android TV, Android and iOS: install Lampa, then in Settings add the plugin
+  http://umbrel.local:9118/online.js and set TorrServer to http://umbrel.local:8090.
 
   - On Samsung or LG TVs: install http://umbrel.local:9118/samsung.wgt or http://umbrel.local:9118/lg.ipk.
 
 
-  To search Toloka, add your Toloka login to data/lampac/init.conf under JacRed > Jackett > Toloka.
+  To search torrents on Toloka, open Jackett on port 9117, click Add indexer, pick Toloka and enter your
+  Toloka login.
 
 
   Ports used on your Umbrel:
@@ -39,16 +39,12 @@ description: >-
 
   - 8090: TorrServer
 
+  - 9117: Jackett
+
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Cleaner source list: Ukrainian sources and Rezka first, Russian, Georgian and 18+ sources off.
-
-  Torrents now use Lampa's own torrent search (JacRed), so Jackett is removed from this app.
-
-  Lampa clients get the TorrServer address and the Ukrainian interface automatically.
-
-  Existing installs keep their init.conf. To get the new source list, delete data/lampac/init.conf and restart the app.
+  Back to the original setup: all sources, Jackett and the JackTor torrent source.
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
