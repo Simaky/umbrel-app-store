@@ -4,15 +4,13 @@
 # - Creates init.conf from init.conf.template on the first start. Your later
 #   changes to data/lampac/init.conf are kept.
 # - Writes the Lampac root password from the app password.
-# - Puts the Jackett API key into init.conf for the JackTor torrent source.
 # - Sets TorrServer to cache in RAM only, so streaming doesn't wear the SSD.
 #   Done once; your later changes in the TorrServer settings are kept.
 set -eu
 
-: "${APP_PASSWORD:?}" "${TORRSERVER_URL:?}" "${TORRSERVER_PUBLIC_URL:?}" "${JACKETT_URL:?}" "${TORRSERVER_CACHE_MB:?}"
+: "${APP_PASSWORD:?}" "${TORRSERVER_URL:?}" "${TORRSERVER_CACHE_MB:?}"
 
 CONF=/lampac/init.conf
-JACKETT_CONFIG=/jackett/Jackett/ServerConfig.json
 TS_MARKER=/torrserver/.umbrel-ram-cache
 
 mkdir -p /lampac/cache /lampac/database
@@ -30,30 +28,7 @@ fi
 
 if [ ! -s "$CONF" ]; then
   echo "Creating init.conf."
-  sed -e "s|__JACKETT_URL__|$JACKETT_URL|g" \
-      -e "s|__TORRSERVER_PUBLIC_URL__|$TORRSERVER_PUBLIC_URL|g" \
-      /init.conf.template | write_file "$CONF"
-fi
-
-if grep -q '__JACKETT_API_KEY__' "$CONF"; then
-  echo "Waiting for Jackett to create its API key..."
-  key=""
-  tries=0
-  while [ -z "$key" ]; do
-    key=$(sed -n 's/.*"APIKey": *"\([^"]*\)".*/\1/p' "$JACKETT_CONFIG" 2>/dev/null || true)
-    if [ -z "$key" ]; then
-      tries=$((tries + 1))
-      if [ "$tries" -ge 90 ]; then
-        echo "Jackett has no API key after 3 minutes. The JackTor source stays off until the next start." >&2
-        break
-      fi
-      sleep 2
-    fi
-  done
-  if [ -n "$key" ]; then
-    sed "s|__JACKETT_API_KEY__|$key|g" "$CONF" | write_file "$CONF"
-    echo "Added the Jackett API key to init.conf."
-  fi
+  write_file "$CONF" < /init.conf.template
 fi
 
 if [ ! -e "$TS_MARKER" ]; then

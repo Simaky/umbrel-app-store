@@ -18,9 +18,6 @@ services:
     depends_on:
       setup:
         condition: service_completed_successfully
-    # JackTor hands out TorrServer links on umbrel.local, which is mDNS-only.
-    extra_hosts:
-      - "${DEVICE_DOMAIN_NAME}:host-gateway"
     volumes:
       - ${APP_DATA_DIR}/data/lampac/init.conf:/lampac/init.conf
       - ${APP_DATA_DIR}/data/lampac/passwd:/lampac/passwd
@@ -28,6 +25,8 @@ services:
       - ${APP_DATA_DIR}/data/lampac/database:/lampac/database
       # Ukrainian modules (lampac-ukraine). Lampac downloads them on every start.
       - ${APP_DATA_DIR}/repository.yaml:/lampac/module/repository.yaml:ro
+      # Lampa client defaults: TorrServer address and Ukrainian interface.
+      - ${APP_DATA_DIR}/lampainit-invc.js:/lampac/plugins/override/lampainit-invc.js:ro
 
   torrserver:
     image: ghcr.io/yourok/torrserver:MatriX.152@sha256:3931b898b70cd30364efaebf1432fe4691237f33279653c534ee68dc1a412d4a
@@ -38,19 +37,6 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/torrserver:/opt/ts
 
-  jackett:
-    image: linuxserver/jackett:v0.25.56-ls50@sha256:edb8935e0a769d3dff9bbc8d63723bce3adae9f5bb07feae17648bf5d2fca3c3
-    restart: on-failure
-    ports:
-      # Jackett web UI, where you add Toloka and other trackers.
-      - "9117:9117"
-    environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=Etc/UTC
-    volumes:
-      - ${APP_DATA_DIR}/data/jackett:/config
-
   # Runs on every start, then exits: writes the configs Lampac needs.
   setup:
     image: busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
@@ -59,17 +45,13 @@ services:
     entrypoint: ["/bin/sh", "/umbrel-setup.sh"]
     depends_on:
       - torrserver
-      - jackett
     environment:
       APP_PASSWORD: ${APP_PASSWORD}
-      TORRSERVER_PUBLIC_URL: http://${DEVICE_DOMAIN_NAME}:8090
       TORRSERVER_URL: http://simaky-lampac_torrserver_1:8090
-      JACKETT_URL: http://simaky-lampac_jackett_1:9117
       # RAM cache for TorrServer: 512 MB. Nothing is written to the SSD.
       TORRSERVER_CACHE_MB: "512"
     volumes:
       - ${APP_DATA_DIR}/setup.sh:/umbrel-setup.sh:ro
       - ${APP_DATA_DIR}/init.conf.template:/init.conf.template:ro
       - ${APP_DATA_DIR}/data/lampac:/lampac
-      - ${APP_DATA_DIR}/data/jackett:/jackett:ro
       - ${APP_DATA_DIR}/data/torrserver:/torrserver
