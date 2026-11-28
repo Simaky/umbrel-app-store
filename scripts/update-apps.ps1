@@ -36,7 +36,8 @@ $ImageApps = @(
     @{ Dir = 'simaky-lampac'; Images = @(
         @{ Name = 'Lampac'; Repo = 'lampac-nextgen/lampac'; Image = 'ghcr.io/lampac-nextgen/lampac' },
         # TorrServer also publishes "Silo" releases, a separate line.
-        @{ Name = 'TorrServer'; Repo = 'YouROK/TorrServer'; Image = 'ghcr.io/yourok/torrserver'; Major = 'MatriX' }
+        @{ Name = 'TorrServer'; Repo = 'YouROK/TorrServer'; Image = 'ghcr.io/yourok/torrserver'; Major = 'MatriX' },
+        @{ Name = 'Jackett'; Repo = 'linuxserver/docker-jackett'; Image = 'linuxserver/jackett' }
     ) }
 )
 

@@ -7,13 +7,7 @@
     "localhost": "127.0.0.1"
   },
   "BaseModule": {
-    "SkipModules": ["Catalog", "DLNA", "TorrServer", "PidTor", "Transcoding", "WebLog", "OnlineRUS", "OnlineGEO", "SISI"]
-  },
-  "LampaWeb": {
-    "initPlugins": {
-      "sisi": false,
-      "pirate_store": false
-    }
+    "SkipModules": ["Catalog", "DLNA", "JacRed", "TorrServer", "Transcoding", "WebLog"]
   },
   "chromium": {
     "enable": true,
@@ -25,27 +19,28 @@
     "version": true,
     "btn_priority_forced": true
   },
-  "LME.Makhno": { "displayindex": 1 },
-  "LME.Uaflix": { "displayindex": 2 },
-  "Rezka": { "enable": true, "displayindex": 3 },
-  "UaKino": { "displayindex": 4 },
-  "LME.UAKino": { "displayindex": 5 },
-  "Eneyida": { "displayindex": 6 },
-  "Ashdi": { "displayindex": 7 },
-  "LME.Petlura": { "displayindex": 8 },
-  "LME.StarLight": { "displayindex": 9 },
-  "UAFilm": { "displayindex": 10 },
-  "LME.AnimeON": { "displayindex": 11 },
-  "LME.Bamboo": { "displayindex": 12 },
-  "LME.Unimay": { "displayindex": 13 },
-  "LME.Mikai": { "displayindex": 14 },
-  "LME.JackTor": { "enable": false },
-  "JacRed": {
-    "typesearch": "jackett",
-    "disableJackett": false,
-    "Jackett": {
-      "Toloka": { "login": { "u": "", "p": "" } },
-      "Rutracker": { "login": { "u": "", "p": "" } }
+  "sisi": {
+    "lgbt": false,
+    "spider": false,
+    "NextHUB": true,
+    "history": {
+      "enable": false
     }
+  },
+  "Rezka": {
+    "enable": true
+  },
+  "LME.JackTor": {
+    "enable": true,
+    "displayname": "Торренти",
+    "displayindex": 0,
+    "jackett": "__JACKETT_URL__",
+    "apikey": "__JACKETT_API_KEY__",
+    "min_sid": 1,
+    "sort": "sid",
+    "quality_allow": [2160, 1080, 720],
+    "audio_pref": ["ukr", "eng", "rus"],
+    "filter_ignore": "(camrip|ts|telesync)",
+    "torrs": ["__TORRSERVER_PUBLIC_URL__"]
   }
 }
