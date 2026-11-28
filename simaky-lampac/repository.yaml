@@ -1,0 +1,4 @@
+# Ukrainian sources for Lampac: https://github.com/lampame/lampac-ukraine
+# No module list, so Lampac installs every module from the repository.
+- repository: https://github.com/lampame/lampac-ukraine
+  branch: main

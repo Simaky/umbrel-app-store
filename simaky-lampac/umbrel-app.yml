@@ -1,0 +1,59 @@
+manifestVersion: 1
+id: simaky-lampac
+category: media
+name: Lampac
+version: "1.91.1"
+tagline: Watch movies, series and anime from online sources and torrents, without downloading
+icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
+description: >-
+  Lampac is a self-hosted server for the Lampa media app. Lampa shows a catalog of movies, series and anime,
+  and Lampac finds where to watch them: 70+ online sources, including Rezka and Ukrainian sources (Uaflix,
+  Ashdi, Eneyida, UaKino, AnimeON and more), plus torrents through TorrServer.
+
+
+  Torrents stream straight away, without downloading the whole file. TorrServer keeps its cache in RAM, so
+  watching doesn't wear out your SSD.
+
+
+  This app bundles everything: Lampac with the Lampa web app, TorrServer, Jackett for torrent search, and the
+  Ukrainian modules from lampac-ukraine.
+
+
+  How to watch:
+
+  - In a browser: open this app.
+
+  - On Android TV, Android and iOS: install Lampa, then in Settings add the plugin
+  http://umbrel.local:9118/online.js and set TorrServer to http://umbrel.local:8090.
+
+  - On Samsung or LG TVs: install http://umbrel.local:9118/samsung.wgt or http://umbrel.local:9118/lg.ipk.
+
+
+  To search torrents on Toloka, open Jackett on port 9117, click Add indexer, pick Toloka and enter your
+  Toloka login.
+
+
+  Ports used on your Umbrel:
+
+  - 9118: Lampac and the Lampa web app
+
+  - 8090: TorrServer
+
+  - 9117: Jackett
+
+
+  ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
+releaseNotes: |-
+  Lampac 1.91.1.
+developer: Lampac NextGen
+website: https://lampac.dev
+dependencies: []
+repo: https://github.com/lampac-nextgen/lampac
+support: https://github.com/lampac-nextgen/lampac/issues
+port: 9118
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Simaky
+submission: https://github.com/Simaky/umbrel-app-store

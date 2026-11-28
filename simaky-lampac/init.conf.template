@@ -1,0 +1,46 @@
+{
+  "listen": {
+    "version": true,
+    "ip": "any",
+    "port": 9118,
+    "scheme": "http",
+    "localhost": "127.0.0.1"
+  },
+  "BaseModule": {
+    "SkipModules": ["Catalog", "DLNA", "JacRed", "TorrServer", "Transcoding", "WebLog"]
+  },
+  "chromium": {
+    "enable": true,
+    "executablePath": "/usr/bin/chromium"
+  },
+  "online": {
+    "name": "Lampac",
+    "spiderName": "Lampac",
+    "version": true,
+    "btn_priority_forced": true
+  },
+  "sisi": {
+    "lgbt": false,
+    "spider": false,
+    "NextHUB": true,
+    "history": {
+      "enable": false
+    }
+  },
+  "Rezka": {
+    "enable": true
+  },
+  "LME.JackTor": {
+    "enable": true,
+    "displayname": "Торренти",
+    "displayindex": 0,
+    "jackett": "__JACKETT_URL__",
+    "apikey": "__JACKETT_API_KEY__",
+    "min_sid": 1,
+    "sort": "sid",
+    "quality_allow": [2160, 1080, 720],
+    "audio_pref": ["ukr", "eng", "rus"],
+    "filter_ignore": "(camrip|ts|telesync)",
+    "torrs": ["__TORRSERVER_PUBLIC_URL__"]
+  }
+}
