@@ -5,12 +5,14 @@
 [![Pterodactyl](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSimaky%2Fumbrel-app-store%2Fmain%2Fsimaky-pterodactyl%2Fumbrel-app.yml&query=%24.version&label=pterodactyl&color=0e4688)](simaky-pterodactyl)
 [![Pterodactyl 2 Beta](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSimaky%2Fumbrel-app-store%2Fmain%2Fsimaky-pterodactyl-v2-beta%2Fumbrel-app.yml&query=%24.version&label=pterodactyl%202%20beta&color=orange)](simaky-pterodactyl-v2-beta)
 [![Newt](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSimaky%2Fumbrel-app-store%2Fmain%2Fsimaky-newt%2Fumbrel-app.yml&query=%24.version&label=newt&color=f36a21)](simaky-newt)
+[![Lampac](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSimaky%2Fumbrel-app-store%2Fmain%2Fsimaky-lampac%2Fumbrel-app.yml&query=%24.version&label=lampac&color=7b2ff7)](simaky-lampac)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 A community app store for [umbrelOS](https://umbrel.com). It runs the
 [Pterodactyl](https://pterodactyl.io) game server panel on your Umbrel, and the
 [Newt](https://github.com/fosrl/newt) connector that shares your Umbrel's apps and game servers
-through your own [Pangolin](https://pangolin.net) server.
+through your own [Pangolin](https://pangolin.net) server, and [Lampac](https://lampac.dev) for
+watching movies, series and anime on your TV, phone and in the browser.
 
 The apps update themselves. A GitHub workflow checks for new releases every 3 hours, tests them
 and publishes the update to this store.
@@ -38,6 +40,18 @@ app for servers you care about.
 Newt makes an outgoing, encrypted connection from your Umbrel to a Pangolin server, for example on
 a VPS. Pangolin then serves your apps on your domain with HTTPS, and forwards TCP and UDP ports for
 game servers. You don't need to open any ports on your home router. See [Newt setup](#newt-setup).
+
+### Lampac
+
+| App | Lampac and Lampa web app | TorrServer | Jackett |
+| --- | --- | --- | --- |
+| [Lampac](simaky-lampac) | `9118` | `8090` | `9117` |
+
+Lampac finds where to watch what you pick in [Lampa](https://github.com/yumata/lampa): 70+ online
+sources, including Rezka and Ukrainian sources from
+[lampac-ukraine](https://github.com/lampame/lampac-ukraine), and torrents. Torrents stream through
+TorrServer without downloading the whole file. TorrServer keeps its cache in RAM, so streaming doesn't
+wear out the SSD. See [Lampac setup](#lampac-setup).
 
 ## Install
 
@@ -73,6 +87,28 @@ VPS firewall. See [Raw TCP and UDP](https://docs.pangolin.net/manage/resources/t
 
 The setup page is behind the umbrelOS login, because it stores the site secret.
 
+## Lampac setup
+
+1. **Browser:** open the app in umbrelOS, or go to `http://umbrel.local:9118`.
+2. **Android TV, Android, iOS:** install Lampa. In **Settings → Plugins** add
+   `http://umbrel.local:9118/online.js`. In **Settings → TorrServer** set
+   `http://umbrel.local:8090`.
+3. **Samsung or LG TV:** install `http://umbrel.local:9118/samsung.wgt` or
+   `http://umbrel.local:9118/lg.ipk`.
+4. **Toloka and other trackers:** open Jackett at `http://umbrel.local:9117`, click **Add indexer**,
+   pick **Toloka** and enter your Toloka login. Results show up in Lampa under the **Торренти** source.
+
+If a device can't find `umbrel.local`, use your Umbrel's IP address instead. For the torrent source,
+also change `torrs` in `data/lampac/init.conf`.
+
+Settings live in `data/lampac/init.conf` in the app's data folder. Lampac reloads it without a restart.
+Some sources need an account or a token there, for example `"Rezka": { "enable": true, "premium": true }`.
+See the [provider docs](https://docs.lampac.dev/providers/overview).
+
+Lampac and Jackett have no login by default and are reachable from your home network. Don't forward
+their ports to the internet. To use Lampac outside your home, turn on its access control (`accsdb`)
+first.
+
 ## How it works
 
 ### Pterodactyl
@@ -107,6 +143,20 @@ Game server files are stored in the app's data folder: `app-data/<app-id>/data/w
 | `web` | The setup page (BusyBox httpd). Saves the site details to `data/site.json` |
 | `newt` | Newt on the host network. Starts once `data/site.json` exists and restarts when it changes |
 
+### Lampac
+
+| Container | What it does |
+| --- | --- |
+| `web` | Lampac NextGen with the Lampa web app. Downloads the lampac-ukraine modules on every start |
+| `torrserver` | TorrServer. Streams torrents with a RAM cache |
+| `jackett` | Jackett. Searches torrent trackers for the JackTor source |
+| `setup` | Runs once on every start, then exits |
+
+On the first start, `setup` creates `data/lampac/init.conf` from `init.conf.template`, writes the Lampac
+root password (the app password), adds the Jackett API key to `init.conf`, and sets TorrServer to a
+512 MB RAM cache with disk cache off. Your later changes to `init.conf` and the TorrServer settings are
+kept.
+
 ## Pterodactyl tips
 
 - **Use the panel by IP or Tailscale.** The node address is `umbrel.local`. If you open the panel
@@ -128,18 +178,20 @@ You can also start it by hand from the **Actions** tab. It runs
 [`scripts/update-apps.ps1`](scripts/update-apps.ps1), which:
 
 1. Finds the newest release for each app: `pterodactyl/panel` and `pterodactyl/wings` for
-   Pterodactyl, `fosrl/newt` for Newt.
+   Pterodactyl, `fosrl/newt` for Newt, and `lampac-nextgen/lampac`, `YouROK/TorrServer` (MatriX
+   releases) and `linuxserver/docker-jackett` for Lampac.
 2. Checks that the image is published for both amd64 and arm64. If it isn't yet, it tries again
    on the next run.
 3. Pins the image by its digest in `docker-compose.yml`.
 4. Updates `version` and `releaseNotes` in `umbrel-app.yml`.
 5. Starts the changed app in Docker with [`scripts/smoke-test.sh`](scripts/smoke-test.sh). For
    Pterodactyl it checks that the panel works and Wings connects to it. For Newt it checks that the
-   setup page saves the details and Newt starts.
+   setup page saves the details and Newt starts. For Lampac it checks that setup writes the configs,
+   TorrServer caches in RAM only and Lampac serves the Lampa plugin.
 6. Commits and pushes the update to `main`.
 
-umbrelOS then offers the update on your Umbrel. When only Wings changes, the version gets a
-`-patch.N` suffix, so umbrelOS still sees a new version.
+umbrelOS then offers the update on your Umbrel. When only Wings changes, or only TorrServer or
+Jackett in Lampac, the version gets a `-patch.N` suffix, so umbrelOS still sees a new version.
 
 The [Test apps](.github/workflows/test-apps.yml) workflow runs the same smoke test on every push
 and pull request.
@@ -164,10 +216,15 @@ Repository layout:
 ├── simaky-newt/                   # Newt app
 │   ├── run-newt.sh                # Starts Newt with the saved site details
 │   └── www/cgi-bin/index.cgi      # Setup page
+├── simaky-lampac/                 # Lampac app
+│   ├── setup.sh                   # Writes configs and the TorrServer RAM cache
+│   ├── init.conf.template         # First init.conf for Lampac
+│   └── repository.yaml            # Ukrainian modules (lampac-ukraine)
 ├── scripts/
 │   ├── update-apps.ps1            # Release updater
 │   ├── smoke-test.sh              # Docker smoke test (Pterodactyl)
-│   └── smoke-test-newt.sh         # Docker smoke test (Newt)
+│   ├── smoke-test-newt.sh         # Docker smoke test (Newt)
+│   └── smoke-test-lampac.sh       # Docker smoke test (Lampac)
 └── .github/workflows/             # CI
 ```
 
@@ -183,6 +240,7 @@ Run the smoke test on Linux with Docker and `yq`:
 ```bash
 bash scripts/smoke-test.sh simaky-pterodactyl
 bash scripts/smoke-test.sh simaky-newt
+bash scripts/smoke-test.sh simaky-lampac
 ```
 
 Both Pterodactyl apps use the same `setup.sh`. If you change it, copy it to the other app. CI checks that the
@@ -201,5 +259,6 @@ Problems with Pterodactyl or Pangolin themselves belong in the
 This repository is released under the [MIT License](LICENSE).
 
 Pterodactyl is made by [Pterodactyl Software](https://pterodactyl.io) (MIT). Pangolin and Newt are
-made by [Fossorial](https://github.com/fosrl); Newt is AGPL-3.0. This store is not affiliated with
-Pterodactyl, Fossorial or Umbrel.
+made by [Fossorial](https://github.com/fosrl); Newt is AGPL-3.0. Lampac NextGen (AGPL-3.0),
+TorrServer (GPL-3.0) and Jackett (GPL-2.0) are made by their own authors. This store is not affiliated
+with Pterodactyl, Fossorial, Lampac, Umbrel or any content source.
