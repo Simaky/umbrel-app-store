@@ -74,8 +74,9 @@ for _ in $(seq 1 90); do
   curl -fsS -o /dev/null http://127.0.0.1:19118/online.js 2>/dev/null && break
   sleep 2
 done
-curl -fsS http://127.0.0.1:19118/online.js | head -c 200
-echo
+# Save to a file: piping into head would fail with SIGPIPE under pipefail.
+curl -fsS -o "$work/online.js" http://127.0.0.1:19118/online.js
+[ -s "$work/online.js" ]
 curl -fsS "http://127.0.0.1:19118/version?type=hash"
 echo
 
