@@ -28,9 +28,17 @@ $Apps = @(
     @{ Dir = 'simaky-pterodactyl-v2-beta'; PanelMajor = '2'; WingsMajor = $null; Prerelease = $true }
 )
 
-# Apps that run one upstream image, tagged like its GitHub releases.
+# Apps whose images are tagged like their GitHub releases. Major filters tags by prefix.
 $ImageApps = @(
-    @{ Dir = 'simaky-newt'; Name = 'Newt'; Repo = 'fosrl/newt'; Image = 'fosrl/newt' }
+    @{ Dir = 'simaky-newt'; Images = @(
+        @{ Name = 'Newt'; Repo = 'fosrl/newt'; Image = 'fosrl/newt' }
+    ) },
+    @{ Dir = 'simaky-lampac'; Images = @(
+        @{ Name = 'Lampac'; Repo = 'lampac-nextgen/lampac'; Image = 'ghcr.io/lampac-nextgen/lampac' },
+        # TorrServer also publishes "Silo" releases, a separate line.
+        @{ Name = 'TorrServer'; Repo = 'YouROK/TorrServer'; Image = 'ghcr.io/yourok/torrserver'; Major = 'MatriX' },
+        @{ Name = 'Jackett'; Repo = 'linuxserver/docker-jackett'; Image = 'linuxserver/jackett' }
+    ) }
 )
 
 # Third-party images that are pinned by digest but only change when edited by hand.
@@ -213,36 +221,60 @@ foreach ($app in $ImageApps) {
     $manifestPath = Join-Path $Root "$($app.Dir)/umbrel-app.yml"
     $compose = [IO.File]::ReadAllText($composePath)
     $manifest = [IO.File]::ReadAllText($manifestPath)
+    $original = $compose
 
-    $release = Select-Release (Get-Releases $app.Repo) $null $false
-    if (-not $release) { throw "No releases found for $($app.Repo)" }
-    $current = Get-ImageTag $compose $app.Image
-    $changed = $current -ne $release.tag_name
+    # The first image sets the app version; the others only add a -patch.N suffix.
+    $mainChanged = $false
+    $updated = @()
+    $notes = @()
+    for ($i = 0; $i -lt $app.Images.Count; $i++) {
+        $image = $app.Images[$i]
+        $release = Select-Release (Get-Releases $image.Repo) $image.Major $false
+        if (-not $release) { throw "No releases found for $($image.Repo)" }
+        $current = Get-ImageTag $compose $image.Image
+        $changed = $current -ne $release.tag_name
 
-    if (-not ($changed -or $Pin)) {
-        Write-Host "$($app.Dir): up to date ($current)"
-        continue
+        if (-not ($changed -or $Pin)) {
+            Write-Host "$($app.Dir): $($image.Name) up to date ($current)"
+            continue
+        }
+
+        try {
+            $ref = Get-PinnedImage "$($image.Image):$($release.tag_name)"
+        } catch {
+            Write-Warning "$($app.Dir): skipping $($image.Name), $($_.Exception.Message)"
+            continue
+        }
+        $compose = Set-ImageReference $compose $image.Image $ref
+
+        if ($changed) {
+            if ($i -eq 0) { $mainChanged = $true }
+            $updated += "$($image.Name) $($release.tag_name)"
+            if ($app.Images.Count -gt 1) { $notes += "$($image.Name) $($release.tag_name):" }
+            $notes += (Format-ReleaseBody $release.body), '', $release.html_url, ''
+            Write-Host "$($app.Dir): $($image.Name) $current -> $($release.tag_name)"
+        }
     }
-
-    try {
-        $ref = Get-PinnedImage "$($app.Image):$($release.tag_name)"
-    } catch {
-        Write-Warning "$($app.Dir): skipping, $($_.Exception.Message)"
-        continue
-    }
-    $compose = Set-ImageReference $compose $app.Image $ref
     if ($Pin) { $compose = Set-PinnedBaseImages $compose }
 
-    if ($changed) {
-        $version = $release.tag_name.TrimStart('v')
-        $notes = @("$($app.Name) $($release.tag_name).", '', (Format-ReleaseBody $release.body), '', $release.html_url)
-        $manifest = Set-ReleaseNotes $manifest $version $notes
-        $summary += "$($app.Dir) $version"
+    if ($updated.Count) {
+        $version = [regex]::Match($manifest, '(?m)^version:\s*"(?<v>[^"]+)"').Groups['v'].Value
+        if ($mainChanged) {
+            $version = (Get-ImageTag $compose $app.Images[0].Image).TrimStart('v')
+        } else {
+            $m = [regex]::Match($version, '^(?<base>.+)-patch\.(?<n>\d+)$')
+            $version = if ($m.Success) { "$($m.Groups['base'].Value)-patch.$([int]$m.Groups['n'].Value + 1)" } else { "$version-patch.1" }
+        }
+        $versions = @($app.Images | ForEach-Object { "$($_.Name) $(Get-ImageTag $compose $_.Image)" })
+        $headline = if ($versions.Count -gt 1) { "$($versions[0]) with $($versions[1..($versions.Count - 1)] -join ', ')." } else { "$($versions[0])." }
+        $manifest = Set-ReleaseNotes $manifest $version (@($headline, '') + $notes)
+        $summary += "$($app.Dir) $version ($($updated -join ', '))"
     }
 
-    [IO.File]::WriteAllText($composePath, $compose, $Utf8NoBom)
-    [IO.File]::WriteAllText($manifestPath, $manifest, $Utf8NoBom)
-    Write-Host "$($app.Dir): $current -> $($release.tag_name)"
+    if ($compose -ne $original) {
+        [IO.File]::WriteAllText($composePath, $compose, $Utf8NoBom)
+        [IO.File]::WriteAllText($manifestPath, $manifest, $Utf8NoBom)
+    }
 }
 
 if ($env:GITHUB_OUTPUT) {
