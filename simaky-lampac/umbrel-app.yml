@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.91.1-patch.2"
+version: "1.91.1-patch.3"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,7 +44,29 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Back to the original setup: all sources, Jackett and the JackTor torrent source.
+  Lampac 1.91.1 with TorrServer MatriX.152, Jackett v0.25.57-ls51.
+
+  Jackett v0.25.57-ls51:
+  **CI Report:**
+
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.57-ls51/index.html
+
+  **LinuxServer Changes:**
+
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.56-ls50...v0.25.57-ls51
+
+  **Remote Changes:**
+
+
+  ## Changes:
+
+  * 4ff11ca6dc23d5b975773086286c493036e368e1 tamilmv: new TLD
+  * 8d299176894032d7826aee33157f5c23d8552150 pixelcove: new cat
+  * 9fbe09eae380212b9dd9dba2b6e5c71c2aaacde3 build(deps): bump github/codeql-action from 4.39.3 to 4.39.5 (#17299)
+
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17664&view=logs).
+
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.57-ls51
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
