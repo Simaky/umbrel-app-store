@@ -39,7 +39,7 @@ services:
       - ${APP_DATA_DIR}/data/torrserver:/opt/ts
 
   jackett:
-    image: linuxserver/jackett:v0.25.56-ls50@sha256:edb8935e0a769d3dff9bbc8d63723bce3adae9f5bb07feae17648bf5d2fca3c3
+    image: linuxserver/jackett:v0.25.57-ls51@sha256:26ee24e9ff8ea97281f9db231f39c35d79bf3d1f34a30f12c14f19d0b3840ba1
     restart: on-failure
     ports:
       # Jackett web UI, where you add Toloka and other trackers.
