@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-pterodactyl-v2-beta
 category: gaming
 name: Pterodactyl 2 Beta
-version: "2.0.0-beta.3"
+version: "2.0.0-beta.4"
 tagline: The Pterodactyl 2.0 open beta, with Wings built in
 icon: https://raw.githubusercontent.com/pterodactyl/panel/v1.15.1/public/favicons/android-chrome-512x512.png
 description: >-
@@ -39,33 +39,18 @@ description: >-
 
   ⚠️ Stop or delete your game servers in the panel before uninstalling this app.
 releaseNotes: |-
-  Pterodactyl Panel v2.0.0-beta.3 with Wings v1.13.5.
+  Pterodactyl Panel v2.0.0-beta.4 with Wings v1.13.6.
 
-  Panel v2.0.0-beta.3:
+  Panel v2.0.0-beta.4:
   ### Fixed
-  * The Docker image builds on PHP 8.4.27 and runs PHP-FPM with `session.upload_progress.enabled=0` (CVE-2026-109618, CVE-2026-109619).
-  * The Docker image builds on Alpine 3.24, which ships nginx 1.30.7 (CVE-2026-123007, CVE-2026-123633).
-  * An expired session, such as after a password change, sends you to the login page and back to where you were.
-  * Files with an empty MIME type and a size of 0 or 4096 bytes upload instead of being rejected as folders.
-  * The console resizes, selects words and opens links reliably.
-  * The file editor highlights nested YAML, selections and search matches correctly.
-  * Modals on narrow screens keep the page layout intact.
-  * Files over the node's upload limit are refused before the upload starts.
-  * The file editor's find and replace fields update on paste and every other edit, not only on key presses.
+  * Statements run against database hosts quote names and passwords correctly.
 
-  ### Added
-  * Adds custom user avatars, managed from the account page and by admins.
-  * Adds a copy button for the startup command.
-  * Adds the `ReplacesUserAvatars` action contract. `user-avatars` is a reserved extension id.
-  * Adds a panel logo, uploaded from the general settings, shown as the favicon, on the login page and in place of the company name. A theme's own logo takes its place.
-  * Adds the `ReplacesBrandLogo` action contract. `panel-logo` is a reserved extension id.
-  * Adds a button to generate a secure password, and `generateSecurePassword`, `PasswordInput` and `FieldModel.setValue` to the SDK.
+  https://github.com/pterodactyl/panel/releases/tag/v2.0.0-beta.4
 
-  ### Changed
-  * Subuser permission cards a
-  ...
+  Wings v1.13.6:
 
-  https://github.com/pterodactyl/panel/releases/tag/v2.0.0-beta.3
+
+  https://github.com/pterodactyl/wings/releases/tag/v1.13.6
 developer: Pterodactyl Software
 website: https://pterodactyl.io
 dependencies: []

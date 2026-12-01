@@ -42,7 +42,7 @@ services:
       retries: 5
 
   web:
-    image: ghcr.io/pterodactyl/panel:v1.15.2@sha256:cd7cda1727f110cee375ed52a95adfe73065548576715e7b92f8c899558271e3
+    image: ghcr.io/pterodactyl/panel:v1.15.3@sha256:c097d0989a21a1b453950b1544c670405976069fb6ecdbd45fddf8a2af4aaa9e
     restart: on-failure
     stop_grace_period: 1m
     depends_on:
@@ -83,7 +83,7 @@ services:
       retries: 5
 
   setup:
-    image: ghcr.io/pterodactyl/panel:v1.15.2@sha256:cd7cda1727f110cee375ed52a95adfe73065548576715e7b92f8c899558271e3
+    image: ghcr.io/pterodactyl/panel:v1.15.3@sha256:c097d0989a21a1b453950b1544c670405976069fb6ecdbd45fddf8a2af4aaa9e
     restart: "no"
     entrypoint: ["/bin/ash", "/umbrel-setup.sh"]
     depends_on:
@@ -127,7 +127,7 @@ services:
       WINGS_NETWORK_GATEWAY_V6: fdba:17c8:6c94::1011
 
   wings:
-    image: ghcr.io/pterodactyl/wings:v1.13.5@sha256:6d0a513d1999e2d7930dde3fffb78fb80f38e0413452d28f64320c54f11be056
+    image: ghcr.io/pterodactyl/wings:v1.13.6@sha256:bcd3c2f4db91f7c52fa2721ffdcf1701eeaafb0350a1aba2cae23c084b37b1a7
     restart: on-failure
     stop_grace_period: 1m
     depends_on:

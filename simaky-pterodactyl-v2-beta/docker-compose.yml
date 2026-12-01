@@ -44,7 +44,7 @@ services:
   # Panel 2.0 never migrates on startup; run it as an explicit step on every
   # app start so updates apply their schema changes before the panel boots.
   migrate:
-    image: ghcr.io/pterodactyl/panel:v2.0.0-beta.3@sha256:bc6e209666a8989efb5688dd1b82d76618727993e25d790666208bd989adca15
+    image: ghcr.io/pterodactyl/panel:v2.0.0-beta.4@sha256:3618dcb4bd2c36d94d03c3753f4f786c3b5dfc521e29010e738f3c2b1a917465
     restart: "no"
     command: ["php", "artisan", "migrate", "--seed", "--force", "--isolated=1", "--no-interaction"]
     depends_on:
@@ -74,7 +74,7 @@ services:
       MAIL_MAILER: log
 
   web:
-    image: ghcr.io/pterodactyl/panel:v2.0.0-beta.3@sha256:bc6e209666a8989efb5688dd1b82d76618727993e25d790666208bd989adca15
+    image: ghcr.io/pterodactyl/panel:v2.0.0-beta.4@sha256:3618dcb4bd2c36d94d03c3753f4f786c3b5dfc521e29010e738f3c2b1a917465
     restart: on-failure
     # Longer than the queue worker timeout so running jobs can finish.
     stop_grace_period: 90s
@@ -113,7 +113,7 @@ services:
     # The image ships its own HEALTHCHECK; setup waits on it.
 
   setup:
-    image: ghcr.io/pterodactyl/panel:v2.0.0-beta.3@sha256:bc6e209666a8989efb5688dd1b82d76618727993e25d790666208bd989adca15
+    image: ghcr.io/pterodactyl/panel:v2.0.0-beta.4@sha256:3618dcb4bd2c36d94d03c3753f4f786c3b5dfc521e29010e738f3c2b1a917465
     restart: "no"
     entrypoint: ["/bin/ash", "/umbrel-setup.sh"]
     depends_on:
@@ -158,7 +158,7 @@ services:
       WINGS_NETWORK_GATEWAY_V6: fdba:17c8:6c95::1011
 
   wings:
-    image: ghcr.io/pterodactyl/wings:v1.13.5@sha256:6d0a513d1999e2d7930dde3fffb78fb80f38e0413452d28f64320c54f11be056
+    image: ghcr.io/pterodactyl/wings:v1.13.6@sha256:bcd3c2f4db91f7c52fa2721ffdcf1701eeaafb0350a1aba2cae23c084b37b1a7
     restart: on-failure
     stop_grace_period: 1m
     depends_on:
