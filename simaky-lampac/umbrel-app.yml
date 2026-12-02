@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.91.1-patch.4"
+version: "1.92.0"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,35 +44,40 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.91.1 with TorrServer MatriX.152, Jackett v0.25.66-ls52.
+  Lampac 1.92.0 with TorrServer MatriX.152, Jackett v0.25.77-ls54.
 
-  Jackett v0.25.66-ls52:
+  Lampac 1.92.0:
+  ## What's Changed
+  * ci(deps): bump anchore/sbom-action from 0.24.3 to 0.24.4 in the actions-minor-patch group by @dependabot[bot] in https://github.com/lampac-nextgen/lampac/pull/375
+  * deps(dotnet): Bump the dotnet-minor-patch group with 2 updates by @dependabot[bot] in https://github.com/lampac-nextgen/lampac/pull/376
+
+
+  **Full Changelog**: https://github.com/lampac-nextgen/lampac/compare/1.91.1...1.92.0
+
+  https://github.com/lampac-nextgen/lampac/releases/tag/1.92.0
+
+  Jackett v0.25.77-ls54:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.66-ls52/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.77-ls54/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.57-ls51...v0.25.66-ls52
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.72-ls53...v0.25.77-ls54
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * 488e4ee7c443b76e55c78df4c3007e4ceae35de0 thenewheaven: removed. resolves #17077
-  * 32eef2f47ee6f5558d93f832a9bdd93b2954c62e torrentcore: removed. resolves #13347
-  * 93e99c9e9516233b7ebdf0311330257dcabc1ae1 add sportshd a private site. resolves #17303
-  * 8174b31efc7f2405462669b0bb2c4702499583a1 shanaproject: new selectors resolves #6995
-  * a28fe86c14f15db1c99383a605cb3913b4ba368c torrentccf: update login test
-  * 600e645e08dd3cec6a5bb72da44a793db5e2b8d2 magnetcat: new alt domains
-  * a3ec17c31041e615d6f9b1c6988620747b23e3d3 linuxtracker: new cats
-  * c80e1ab692dec9ee38189d5aebfef0c74f836247 torrenting: skip the no-results row (#17300)
-  * 3e166bca0ff63e6457429e8c8d0a603cfed77265 dontorrent: fix details page selectors and tolerate "estamos saturados" page (#17301) [ #17294, #17285 ]
+  * a575eecbf0fced7360dd113f28336342f3ab759e periodical: removed. resolves #17022
+  * 9b6cc9d22ae0ed2cee7d1420078d563ff9cf80a4 sportshd: new cats
+  * d10d18f780ccf1044c35e0ecfb27b3382a461260 amigosshare: adult categories after the site's Adultos change (#17306)
+  * 11f0acb97f01df81228ca6547bffbdb676695516 gazellegames: update categories
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17673&view=logs).
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17684&view=logs).
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.66-ls52
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.77-ls54
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
