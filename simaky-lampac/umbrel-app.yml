@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.92.0"
+version: "1.92.0-patch.1"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,40 +44,32 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.92.0 with TorrServer MatriX.152, Jackett v0.25.77-ls54.
+  Lampac 1.92.0 with TorrServer MatriX.152, Jackett v0.25.84-ls55.
 
-  Lampac 1.92.0:
-  ## What's Changed
-  * ci(deps): bump anchore/sbom-action from 0.24.3 to 0.24.4 in the actions-minor-patch group by @dependabot[bot] in https://github.com/lampac-nextgen/lampac/pull/375
-  * deps(dotnet): Bump the dotnet-minor-patch group with 2 updates by @dependabot[bot] in https://github.com/lampac-nextgen/lampac/pull/376
-
-
-  **Full Changelog**: https://github.com/lampac-nextgen/lampac/compare/1.91.1...1.92.0
-
-  https://github.com/lampac-nextgen/lampac/releases/tag/1.92.0
-
-  Jackett v0.25.77-ls54:
+  Jackett v0.25.84-ls55:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.77-ls54/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.84-ls55/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.72-ls53...v0.25.77-ls54
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.77-ls54...v0.25.84-ls55
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * a575eecbf0fced7360dd113f28336342f3ab759e periodical: removed. resolves #17022
-  * 9b6cc9d22ae0ed2cee7d1420078d563ff9cf80a4 sportshd: new cats
-  * d10d18f780ccf1044c35e0ecfb27b3382a461260 amigosshare: adult categories after the site's Adultos change (#17306)
-  * 11f0acb97f01df81228ca6547bffbdb676695516 gazellegames: update categories
+  * f9489375327903e70460d22f63ec494e208970f4 magnetcat: new alt domains
+  * e09a72865194e74411547b3ab348038a870c4e94 punkshorror: new cat
+  * 2871984a121c447b7acc053e7a171dfbc830c687 g3minitr4ck3r-api: default use_fl_tokens to false (#17308)
+  * 8edfa0de3d05b4105790c61474572af41d7d8577 tamilmv: new TLD
+  * 4f2168180f09bc2938cf91988347bbeff641ce59 dontorrent: simplify sizes
+  * a10bc369f44ef029b53cc83a85e0622f68f666d1 dontorrent: exclude quality from tags [ #17307 ]
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17684&view=logs).
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17691&view=logs).
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.77-ls54
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.84-ls55
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
