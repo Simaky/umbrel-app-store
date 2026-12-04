@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.92.0-patch.1"
+version: "1.92.0-patch.2"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,32 +44,29 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.92.0 with TorrServer MatriX.152, Jackett v0.25.84-ls55.
+  Lampac 1.92.0 with TorrServer MatriX.152, Jackett v0.25.89-ls56.
 
-  Jackett v0.25.84-ls55:
+  Jackett v0.25.89-ls56:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.84-ls55/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.89-ls56/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.77-ls54...v0.25.84-ls55
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.84-ls55...v0.25.89-ls56
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * f9489375327903e70460d22f63ec494e208970f4 magnetcat: new alt domains
-  * e09a72865194e74411547b3ab348038a870c4e94 punkshorror: new cat
-  * 2871984a121c447b7acc053e7a171dfbc830c687 g3minitr4ck3r-api: default use_fl_tokens to false (#17308)
-  * 8edfa0de3d05b4105790c61474572af41d7d8577 tamilmv: new TLD
-  * 4f2168180f09bc2938cf91988347bbeff641ce59 dontorrent: simplify sizes
-  * a10bc369f44ef029b53cc83a85e0622f68f666d1 dontorrent: exclude quality from tags [ #17307 ]
+  * 12642e61ed660e342ea1c6fe8a06c17a092e16bb 52bt: new domains
+  * 003161eb874e01c77ab79890212afe260c9a614a sportshd: new cats
+  * 3867c67be33b1a2c83e7ac038e77cdc4f6fd8f47 funzone: new cats
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17691&view=logs).
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17696&view=logs).
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.84-ls55
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.89-ls56
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
