@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.92.0-patch.3"
+version: "1.92.0-patch.4"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,36 +44,30 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.92.0 with TorrServer MatriX.152, Jackett v0.25.97-ls57.
+  Lampac 1.92.0 with TorrServer MatriX.152, Jackett v0.25.103-ls58.
 
-  Jackett v0.25.97-ls57:
+  Jackett v0.25.103-ls58:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.97-ls57/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.103-ls58/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.89-ls56...v0.25.97-ls57
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.97-ls57...v0.25.103-ls58
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * 2b1ca40822e4624ac8f687d230852c92199c0d0e worls-torrent: back to prev domain %-/
-  * f33162432c6b064e38e63b6958de20062215b2a6 hqmusic: new engine. resolves #13896
-  * 10713e83cec96c956432ffa3f4f04b051de23ebc add ptsbao-api. resolves #7820
-  * 46d5a3accaa2483608ebb632afaf699451f33809 Update README.md
-  * 779a967aa526b483f164001b4c640d798326ba79 ptsbao: rearrange cats
-  * 278bc059f9ec686485fffd130882e356eae939ff imghub: switch to torznab api. resolves #13184
-  * 73a7e58a9ee0378be178ddee98470616e527a94b new-team: new cat
-  * c053f1965593dc4a2780d2d7975a0d69af34297e world-torrent: new domain
-  * a24ae4a130fa4de4e1aa9189c39cf6a6ac5f3e43 magnetcat: new alt domains
-  * b4f8076812099c4ef12c60b5bd33adbb73601909 mejortorrent: return no results when every search term is stripped (#17309)
+  * c140409906f9f5903a62113ba15fe0303586a53c hqmusic: switch to json api (#17312) resolves #13896
+  * 1fa73d2a1f25585a0c8ba9f5303a608a1774f3e3 hqmusic: use cookie plus UA resolves #13896
+  * ee02864ee230de17b97f46a578c55507b62ec8af sportshd: new cats
+  * 7279d9d77864f9696ceab2cc9a5170195949966d tapochek: new selectors plus switch encoding to utf-8
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17704&view=logs).
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17710&view=logs).
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.97-ls57
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.103-ls58
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
