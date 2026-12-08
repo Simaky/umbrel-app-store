@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-newt
 category: networking
 name: Newt for Pangolin
-version: "1.21.0"
+version: "1.22.0"
 tagline: Share your Umbrel's apps and game servers through your own Pangolin server
 icon: https://raw.githubusercontent.com/fosrl/pangolin/1.24.0/public/logo/pangolin_orange_512x512.png
 description: >-
@@ -26,29 +26,29 @@ description: >-
 
   You need your own Pangolin server or Pangolin Cloud. This app only runs the connector.
 releaseNotes: |-
-  Newt 1.21.0.
+  Newt 1.22.0.
 
   ## Container Images
-  - GHCR: `ghcr.io/fosrl/newt@sha256:f73152e6397df90f399878ed980405e4c4d22cb69d241cb5fb14f8a3b129c84f`
-  - Docker Hub: `docker.io/fosrl/newt@sha256:f73152e6397df90f399878ed980405e4c4d22cb69d241cb5fb14f8a3b129c84f`
-  **Tag:** `1.21.0`
+  - GHCR: `ghcr.io/fosrl/newt@sha256:047ca00209592ea711a430c7858d8ef2164f3ccbb2edc8472e4a93abb0f188ca`
+  - Docker Hub: `docker.io/fosrl/newt@sha256:047ca00209592ea711a430c7858d8ef2164f3ccbb2edc8472e4a93abb0f188ca`
+  **Tag:** `1.22.0`
 
 
   ## What's Changed
-  * Add support for CIDR aliases
-  * Add machine client id to headers for private HTTP resources
-  * Fix resync targets dropped before the tunnel is up when applying blueprints
-  * Bug fixes and improvements
-
+  * Add support for scraping blueprints out of K8S annotations
+  * Add support for CIDR alises
+  * Fix large Docker container lists not working in Pangolin UI
+  * Fix overlapping resource port restrictions by merging them
+  * Improve DNS looking on nodes for thousands of sites
+  * Improve use route socket instead of subprocess commands on MacOS
 
   ## New Contributors
-  * @blakey108 made their first contribution in https://github.com/fosrl/newt/pull/487
-  * @itsjxck made their first contribution in https://github.com/fosrl/newt/pull/490
-  * @lafoush made their first contribution in https://github.com/fosrl/newt/pull/413
+  * @jaydeep-pipaliya made their first contribution in https://github.com/fosrl/newt/pull/304
+  * @ccadruvi made their first contribution in https://github.com/fosrl/newt/pull/495
 
-  **Full Changelog**: https://github.com/fosrl/newt/compare/1.20.1...1.21.0
+  **Full Changelog**: https://github.com/fosrl/newt/compare/1.21.0...1.22.0
 
-  https://github.com/fosrl/newt/releases/tag/1.21.0
+  https://github.com/fosrl/newt/releases/tag/1.22.0
 developer: Fossorial
 website: https://pangolin.net
 dependencies: []

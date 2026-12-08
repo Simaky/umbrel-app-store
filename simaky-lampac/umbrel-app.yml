@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.92.0-patch.4"
+version: "1.93.0"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,30 +44,49 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.92.0 with TorrServer MatriX.152, Jackett v0.25.103-ls58.
+  Lampac 1.93.0 with TorrServer MatriX.152, Jackett v0.25.112-ls60.
 
-  Jackett v0.25.103-ls58:
+  Lampac 1.93.0:
+  ## What's Changed
+  * feat(OidcAuth): add OIDC admin authentication via EventListener.AdminAuthorize by @kriakiku in https://github.com/lampac-nextgen/lampac/pull/384
+  * fix(ci): skip Playwright Node drivers in the solution test build by @pavelpikta in https://github.com/lampac-nextgen/lampac/pull/393
+  * fix(Videoseed): preserve selected serial translation by audio ID by @ivzaislu in https://github.com/lampac-nextgen/lampac/pull/374
+  * feat(OnlineRUS): add Lift online source by @ARST113 in https://github.com/lampac-nextgen/lampac/pull/379
+  * fix(Core): allow HEAD requests and fix HTTP Range/206 handling in ProxyAPI and TorrServer by @kriakiku in https://github.com/lampac-nextgen/lampac/pull/388
+  * fix(CDNvideohub): adapt playback to the updated API by @ivzaislu in https://github.com/lampac-nextgen/lampac/pull/378
+  * security(OnlinePaid): encode values on provider bind pages by @immisterio in https://github.com/lampac-nextgen/lampac/pull/366
+  * security(PidTor): build the TorrServer request body with a serializer by @immisterio in https://github.com/lampac-nextgen/lampac/pull/367
+  * security(core): stop routing inherited controller helpers as actions by @immisterio in https://github.com/lampac-nextgen/lampac/pull/368
+  * security(proxy): sandbox proxied responses and keep own cookies out of CubProxy by @immisterio in https://github.com/lampac-nextgen/lampac/pull/370
+  * feat(OidcAuth): [#381] add local QR SVG, client auth methods, JWKS verification, UID binding, and device approval by @kria
+  ...
+
+  https://github.com/lampac-nextgen/lampac/releases/tag/1.93.0
+
+  Jackett v0.25.112-ls60:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.103-ls58/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.112-ls60/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.97-ls57...v0.25.103-ls58
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.109-ls59...v0.25.112-ls60
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * c140409906f9f5903a62113ba15fe0303586a53c hqmusic: switch to json api (#17312) resolves #13896
-  * 1fa73d2a1f25585a0c8ba9f5303a608a1774f3e3 hqmusic: use cookie plus UA resolves #13896
-  * ee02864ee230de17b97f46a578c55507b62ec8af sportshd: new cats
-  * 7279d9d77864f9696ceab2cc9a5170195949966d tapochek: new selectors plus switch encoding to utf-8
+  * 2f8958178e43cfa53e5d5b3272f456110a658db0 world-torrent: switch domains AGAIN
+  * 8210cfde53f72c84b36c9be8871dbc285d9b8fee torrenttip: bump domain
+  * 750f45580306a03b72324c98e0a166ac6856487b torrentsome: bump domain
+  * 0e60f8fa8eda3a29d34d6c1f9573f81561813565 magnetcat: new alt domains
+  * babda911ddce19913df35e9bad2b160a2de6cf0d memphis: removed. resolves #16931
+  * 52a4f8d66357d49e4f9f280eaa9534f5680760ab rutracker: new cat
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17710&view=logs).
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17719&view=logs).
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.103-ls58
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.112-ls60
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
