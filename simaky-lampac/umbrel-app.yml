@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.93.0"
+version: "1.93.2"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,49 +44,42 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.93.0 with TorrServer MatriX.152, Jackett v0.25.112-ls60.
+  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.118-ls61.
 
-  Lampac 1.93.0:
+  Lampac 1.93.2:
   ## What's Changed
-  * feat(OidcAuth): add OIDC admin authentication via EventListener.AdminAuthorize by @kriakiku in https://github.com/lampac-nextgen/lampac/pull/384
-  * fix(ci): skip Playwright Node drivers in the solution test build by @pavelpikta in https://github.com/lampac-nextgen/lampac/pull/393
-  * fix(Videoseed): preserve selected serial translation by audio ID by @ivzaislu in https://github.com/lampac-nextgen/lampac/pull/374
-  * feat(OnlineRUS): add Lift online source by @ARST113 in https://github.com/lampac-nextgen/lampac/pull/379
-  * fix(Core): allow HEAD requests and fix HTTP Range/206 handling in ProxyAPI and TorrServer by @kriakiku in https://github.com/lampac-nextgen/lampac/pull/388
-  * fix(CDNvideohub): adapt playback to the updated API by @ivzaislu in https://github.com/lampac-nextgen/lampac/pull/378
-  * security(OnlinePaid): encode values on provider bind pages by @immisterio in https://github.com/lampac-nextgen/lampac/pull/366
-  * security(PidTor): build the TorrServer request body with a serializer by @immisterio in https://github.com/lampac-nextgen/lampac/pull/367
-  * security(core): stop routing inherited controller helpers as actions by @immisterio in https://github.com/lampac-nextgen/lampac/pull/368
-  * security(proxy): sandbox proxied responses and keep own cookies out of CubProxy by @immisterio in https://github.com/lampac-nextgen/lampac/pull/370
-  * feat(OidcAuth): [#381] add local QR SVG, client auth methods, JWKS verification, UID binding, and device approval by @kria
-  ...
+  * fix(Gencit): handle missing playlist lookup results by @uPagge in https://github.com/lampac-nextgen/lampac/pull/400
 
-  https://github.com/lampac-nextgen/lampac/releases/tag/1.93.0
 
-  Jackett v0.25.112-ls60:
+  **Full Changelog**: https://github.com/lampac-nextgen/lampac/compare/1.93.1...1.93.2
+
+  https://github.com/lampac-nextgen/lampac/releases/tag/1.93.2
+
+  Jackett v0.25.118-ls61:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.112-ls60/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.118-ls61/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.109-ls59...v0.25.112-ls60
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.112-ls60...v0.25.118-ls61
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * 2f8958178e43cfa53e5d5b3272f456110a658db0 world-torrent: switch domains AGAIN
-  * 8210cfde53f72c84b36c9be8871dbc285d9b8fee torrenttip: bump domain
-  * 750f45580306a03b72324c98e0a166ac6856487b torrentsome: bump domain
-  * 0e60f8fa8eda3a29d34d6c1f9573f81561813565 magnetcat: new alt domains
-  * babda911ddce19913df35e9bad2b160a2de6cf0d memphis: removed. resolves #16931
-  * 52a4f8d66357d49e4f9f280eaa9534f5680760ab rutracker: new cat
+  * eab39667b04eba9498f532e40e78822467a259c6 LDU: new cat
+  * 2de04cfab1455e662cc177dd99aede8808de94d7 uindex: new selectors
+  * 34cb2a5ca3c3174a367a9311a53ca2ebe4774b35 linuxtracker: new cat
+  * 0e9779035fc28d33bc70eea5927a0321f390e690 world-torrent: new alt TLD
+  * f769f531256a0ccac399a9831e8995dcd9965875 magnetcat: new alt domains
+  * 0bd98622b4bb7f42ed1e930f77eccf63b7ea1c8c dirtybytes-api: add alternative base url (#17317)
+  * 011b2d51bf85e166de369a6f41c48690f0e37b71 cinemamovies: update selectors resolves #17316
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17719&view=logs).
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17725&view=logs).
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.112-ls60
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.118-ls61
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
