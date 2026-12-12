@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.93.2-patch.1"
+version: "1.93.2-patch.2"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,33 +44,36 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.126-ls62.
+  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.143-ls64.
 
-  Jackett v0.25.126-ls62:
+  Jackett v0.25.143-ls64:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.126-ls62/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.143-ls64/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.118-ls61...v0.25.126-ls62
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.136-ls63...v0.25.143-ls64
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * e4d2bd7f416f183f2aa690bc297735f9b3d6e5d5 world-torrent: new alt TLD
-  * 21fd7f71684a5d1aa3e067d67d8ef3f7694c192f 52bt: new domains
-  * 560b56c56231628a42eac43cece673e68bd084d9 core: bump .NET packages to 10.0.16 (#17320)
-  * 5a701249b6d0472709b9d864cc4a6d84503d3e9e add submission checklist to pull request template
-  * e70ba67c2119f9411015b1e0d323e5c5f5067131 goldengate: new selectors. Also add freeleech search. add tmdb and imdb results. resolves #16542
-  * b0ee92336ae593bede7c2896517453c23660d2ea world-torrent: new alt TLD
-  * 2a9ebf10fa0ab4bbf372a4b3eef53ec31d1444e3 beload: new TLD
+  * d1fd6ff742b368c5bf0a23b0ae270449a28f0a86 world-torrent: new alt TLD
+  * f38fd46095483003a9783050abf8fe2bb167a0cc magnetissimo: tidyup
+  * 8f465fb36ff8c3137f111b216c0c3dfaff499ad6 bitmagnet: add config info
+  * 55c9ef6cb7870e6c0e39e6f1e9466b97e003af58 Update README.md
+  * 1a479c021203593004a90971dd6062f315d70495 add magnetissmo a local DHT resolves #17323
+  * 75e81f1848560897e9eeb6c3a26905d65c331910 goldengate: new selectors
+  * 3668642c39ff57964e6fd62f3fd52630a55f83ec world-torrent: lint fix
+  * f3f746ddca4e3b91dd41574f5081b6854b662554 kickasstorrents-to:  new cat
+  * d24e1521a96bf60a251ff32975e0a1cf9fd3a1db world-torrent: new alt TLD
+  * 9c4db8384f718b707eb2da184170d28ddb645701 magnetcat: new alt domains
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17733&view=logs).
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17750&view=logs).
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.126-ls62
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.143-ls64
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
