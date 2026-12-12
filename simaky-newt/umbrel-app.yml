@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-newt
 category: networking
 name: Newt for Pangolin
-version: "1.22.1"
+version: "1.22.2"
 tagline: Share your Umbrel's apps and game servers through your own Pangolin server
 icon: https://raw.githubusercontent.com/fosrl/pangolin/1.24.0/public/logo/pangolin_orange_512x512.png
 description: >-
@@ -26,22 +26,23 @@ description: >-
 
   You need your own Pangolin server or Pangolin Cloud. This app only runs the connector.
 releaseNotes: |-
-  Newt 1.22.1.
+  Newt 1.22.2.
 
   ## Container Images
-  - GHCR: `ghcr.io/fosrl/newt@sha256:477f1929fc9e2c7180e776d16b0c6b69a6603e5fadf07035ff09e9fa69680a06`
-  - Docker Hub: `docker.io/fosrl/newt@sha256:477f1929fc9e2c7180e776d16b0c6b69a6603e5fadf07035ff09e9fa69680a06`
-  **Tag:** `1.22.1`
+  - GHCR: `ghcr.io/fosrl/newt@sha256:811c1b8c383f344b60e9a264bcc4b087496de9b4a56637e7fc78e3b43c587f34`
+  - Docker Hub: `docker.io/fosrl/newt@sha256:811c1b8c383f344b60e9a264bcc4b087496de9b4a56637e7fc78e3b43c587f34`
+  **Tag:** `1.22.2`
 
 
   ## What's Changed
-  * Add support for env vars in all blueprints including annotations
-  * Add support for restricting k8s namespace with `KUBERNETES_NAMESPACE` and `--kubernetes-namespace`
+  * Add blueprints let K8S services add index-free targets to a shared resource
+  * Add blueprints allow naming K8S Service targets
+  * Fix keep a K8S service's first target name when it adds a target
 
 
-  **Full Changelog**: https://github.com/fosrl/newt/compare/1.22.0...1.22.1
+  **Full Changelog**: https://github.com/fosrl/newt/compare/1.22.1...1.22.2
 
-  https://github.com/fosrl/newt/releases/tag/1.22.1
+  https://github.com/fosrl/newt/releases/tag/1.22.2
 developer: Fossorial
 website: https://pangolin.net
 dependencies: []
