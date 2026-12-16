@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.93.2-patch.3"
+version: "1.93.2-patch.4"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,33 +44,31 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.164-ls66.
+  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.176-ls67.
 
-  Jackett v0.25.164-ls66:
+  Jackett v0.25.176-ls67:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.164-ls66/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.176-ls67/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.153-ls65...v0.25.164-ls66
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.164-ls66...v0.25.176-ls67
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * f0b8b11ca0d8823771195ceadfe785d4ca9a9a24 bitporn: update config account inactivity info
-  * 3a8702de3a547554a4d7c0ecd8c4c80accc7fc99 core: bump FlareSolverrSharp to 5.0.4 (#17331)
-  * 83fb473b2b3d079c2941f3ca8c2e113636d7228b rudub: removed. #5673
-  * 12f0a8fd317adccd3feddc7a5e479277076bef8f animebybelka: new cats
-  * 47fb0faeb8bb72ff5dc53ef0de9fdf5718d7a58f torrentmasters: new TLD
-  * 8d531077a091f11d95cf6aa71715721bde460e83 sportscult: drop alternate tables
-  * 788858fa3ad00788a35382e6486e1e73cc6a16fa opencd: update selectors resolves  #17328 (#17329)
+  * e3810036547e895f0042f21159eaba42ce54534f metaltracker: search metaltracker by artist and album (#17330)
+  * 8c389299cc8c2220cf04697c0bcf865133e38c22 [New Tracker] Add YemaPT (#17333) resolves #15389
+  * 7ec65ed7b6f88248967bf33592c85c89da062530 add animecove a private site. resolves #17334
+  * b40f218f86e9de31ce129265dd14023ef046a581 magnetcat: new alt domains
+  * 5fc896c486faf544fc4b7c9925bebb729861e12d linuxtracker: new cat
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17771&view=logs).
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17783&view=logs).
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.164-ls66
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.176-ls67
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
