@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.93.2-patch.4"
+version: "1.93.2-patch.5"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,31 +44,33 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.176-ls67.
+  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.188-ls68.
 
-  Jackett v0.25.176-ls67:
+  Jackett v0.25.188-ls68:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.176-ls67/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.188-ls68/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.164-ls66...v0.25.176-ls67
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.176-ls67...v0.25.188-ls68
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * e3810036547e895f0042f21159eaba42ce54534f metaltracker: search metaltracker by artist and album (#17330)
-  * 8c389299cc8c2220cf04697c0bcf865133e38c22 [New Tracker] Add YemaPT (#17333) resolves #15389
-  * 7ec65ed7b6f88248967bf33592c85c89da062530 add animecove a private site. resolves #17334
-  * b40f218f86e9de31ce129265dd14023ef046a581 magnetcat: new alt domains
-  * 5fc896c486faf544fc4b7c9925bebb729861e12d linuxtracker: new cat
+  * 8a5332f88626bc186e1f96e962e459ed3efbc563 lesaloon: switch to unit3d 9.2.0 with new domain (#17340) resolves #1551
+  * 0307ad7867eb1c051c6d30c0a8df7871449093d7 assorted traxary: bump engine tag
+  * 62efd9d4b1789b8c1a56abba9daf22bf1a53d7c5 52bt: new domains
+  * 59af8a7093f6ebbb51886edf1d62617452b64a42 yemapt: comment
+  * 6c9ddc6d3dc0035aca068846b8fd853cf5b277a6 sportscult: new selectors
+  * b048879a091dca921ff486365d35f2285b370be9 linuxtracker: new cat
+  * b1241ebb818039d9a6654b224d25fa796af770b2 animebybelka: add date ago handling
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17783&view=logs).
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17795&view=logs).
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.176-ls67
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.188-ls68
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
