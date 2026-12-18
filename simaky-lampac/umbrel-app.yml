@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.93.2-patch.5"
+version: "1.93.2-patch.6"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,33 +44,40 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.188-ls68.
+  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.204-ls69.
 
-  Jackett v0.25.188-ls68:
+  Jackett v0.25.204-ls69:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.188-ls68/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.204-ls69/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.176-ls67...v0.25.188-ls68
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.188-ls68...v0.25.204-ls69
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * 8a5332f88626bc186e1f96e962e459ed3efbc563 lesaloon: switch to unit3d 9.2.0 with new domain (#17340) resolves #1551
-  * 0307ad7867eb1c051c6d30c0a8df7871449093d7 assorted traxary: bump engine tag
-  * 62efd9d4b1789b8c1a56abba9daf22bf1a53d7c5 52bt: new domains
-  * 59af8a7093f6ebbb51886edf1d62617452b64a42 yemapt: comment
-  * 6c9ddc6d3dc0035aca068846b8fd853cf5b277a6 sportscult: new selectors
-  * b048879a091dca921ff486365d35f2285b370be9 linuxtracker: new cat
-  * b1241ebb818039d9a6654b224d25fa796af770b2 animebybelka: add date ago handling
+  * 9ad111e2dc5dfa54b1112a7de955f6e82f063c5d bluebird: new selectors resolves #964
+  * 200fc9e71f4b54c12d2b391b7de2ce0fcea7aeb2 xwtorrents: new login
+  * b5c8de8e1a3e8027efcb4f0bfb57c956cda6c1c8 xwtclassics:  new login
+  * ada047a42d957f78e2402c1cf7bcb46c93103cfb secretcinema: switch to torznab (#17344)
+  * b146ae54c65ca48671609ffec2c5638e2712a60a hdspace: new sleectors
+  * f0974f9bddc92d8c9812512ab84ad47e9fe58417 crnaberza: correct dateparse
+  * 2781f752686cf00a6dcbe9ffdf0149ee6045b10a torrenttip: bump domain
+  * 65341175ecd6fe9a8210de78aeeccc9e24f9dbf3 torrentsome: bump domain
+  * 7195733ab28786e1ddafe363c472c005b2f88dc0 torrentgalaxyclone: new selectors
+  * 74fb104cab6f4080eb3970add1b522cd7be28481 lesaloon: add comments
+  <details><summary><b>See More</b></summary>
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17795&view=logs).
+  * 41885e31d1bb89aca04fd5fcb3f5560e1e9f91da nordicbytes: send only one id filter per search (#17342)
+  * 5ec2361db12db9c1082fdb2838a32d18ad206f25 Add 97D a Public site. (#17338) resolves #17339
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.188-ls68
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17811&view=logs).</details>
+
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.204-ls69
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
