@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.93.2-patch.8"
+version: "1.93.2-patch.9"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,36 +44,32 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.221-ls71.
+  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.225-ls72.
 
-  Jackett v0.25.221-ls71:
+  Jackett v0.25.225-ls72:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.221-ls71/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.225-ls72/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.212-ls70...v0.25.221-ls71
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.221-ls71...v0.25.225-ls72
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * 9f177947bf82923fba0ba5545cab1bae8cc1e1f2 52bt: new domains
-  * 9261788b5b985dc10bb8aebdb58768d827986c4a torrentdownloads: drop alt proxies resolves #13291
-  * 5afab83c0b65fbe22ad0c909d997c22e82dd6753 btdirectory: new domain resolves #15518
-  * f6bb9191b56065a982c993f6153724ba24195a21 torrentproject2: removed. resolves #9334
-  * 6f1f664947b6f6c5a17705b2577ef7b093101b10 build(deps): bump github/codeql-action from 4.39.5 to 4.39.7 (#17350)
-  * 315f527e037009c0544b0739ff68957ca9478f8b torrenttip: list TV category pages when the search has no keywords
-  * b93073519b24f03d3ad63ef208bb0495903b46e9 torrentsome: list TV category pages when the search has no keywords
-  * 4f33789705c0d249ac6360d0a151ba4601de58fa README: fix dead curl download wizard link (#17349)
-  * c04e51679473f5f8b94690577c3f74e5816212bf goldengate: update cats plus add new ones
-  * 8a05c8639af879fa9dd71b9f602b7c00e3951ba6 hdtorrents: fix freeleech only
+  * 0fe470ece5029bfe2aa37b9fd371fb7581949182 alingpt: removed. resolves #16234
+  * 337575477c7bbaa572941ad07f60a0bb29e828f2 mejortorrent: wild card no longer supported.  resolves #17352
+  * 9173c071417001d486a8abfcd431b2f853a4daee torrentdownloads: add flaresolverr info to config
+  * 4dfd2067e23dc4a5f400412db4b5351bd214c040 gaytorrentru: new login test selector
+  * 0ef296ad834793633de64a4e08ab21cfd2e36a70 extratorrent-st: new cat
+  * 9ab71e751a7d99b79a234808f01f45f7b36551f6 tr4ker: removed. resolves #16880
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17828&view=logs).
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17832&view=logs).
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.221-ls71
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.225-ls72
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
