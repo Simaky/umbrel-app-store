@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.93.2-patch.9"
+version: "1.93.2-patch.10"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,32 +44,33 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.225-ls72.
+  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.232-ls73.
 
-  Jackett v0.25.225-ls72:
+  Jackett v0.25.232-ls73:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.225-ls72/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.232-ls73/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.221-ls71...v0.25.225-ls72
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.225-ls72...v0.25.232-ls73
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * 0fe470ece5029bfe2aa37b9fd371fb7581949182 alingpt: removed. resolves #16234
-  * 337575477c7bbaa572941ad07f60a0bb29e828f2 mejortorrent: wild card no longer supported.  resolves #17352
-  * 9173c071417001d486a8abfcd431b2f853a4daee torrentdownloads: add flaresolverr info to config
-  * 4dfd2067e23dc4a5f400412db4b5351bd214c040 gaytorrentru: new login test selector
-  * 0ef296ad834793633de64a4e08ab21cfd2e36a70 extratorrent-st: new cat
-  * 9ab71e751a7d99b79a234808f01f45f7b36551f6 tr4ker: removed. resolves #16880
+  * 61ef6036e3f2fa3472377624d280ededaa98c073 magnetcat: new alt domains
+  * 5ade3cee6ff6dfd19d86bb7323122d46561f371c astratorrent: removed. resolves #17078
+  * d42ddcc063e70890f70c99c32fbe0ef32d595349 add bookvault a private site. resolves #17354
+  * b67d2d8184badd48754911852d605a93595185fd insanetracker: new cat
+  * 4dc31520a5d6b9d9ec09e41189183843e5e0cef0 goldengate: update cats again
+  * bae4acf2edf3021a29e6b61bf8ceafac50caa882 deildu: update selectors resolves #16877
+  * dd4b4dbb2368751abd2c1a1c2c4c178c904da710 kickasstorrents-ws: update domains resolves #9333
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17832&view=logs).
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17839&view=logs).
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.225-ls72
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.232-ls73
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
