@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.93.2-patch.10"
+version: "1.93.2-patch.11"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,33 +44,41 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.232-ls73.
+  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.242-ls74.
 
-  Jackett v0.25.232-ls73:
+  Jackett v0.25.242-ls74:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.232-ls73/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.242-ls74/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.225-ls72...v0.25.232-ls73
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.232-ls73...v0.25.242-ls74
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * 61ef6036e3f2fa3472377624d280ededaa98c073 magnetcat: new alt domains
-  * 5ade3cee6ff6dfd19d86bb7323122d46561f371c astratorrent: removed. resolves #17078
-  * d42ddcc063e70890f70c99c32fbe0ef32d595349 add bookvault a private site. resolves #17354
-  * b67d2d8184badd48754911852d605a93595185fd insanetracker: new cat
-  * 4dc31520a5d6b9d9ec09e41189183843e5e0cef0 goldengate: update cats again
-  * bae4acf2edf3021a29e6b61bf8ceafac50caa882 deildu: update selectors resolves #16877
-  * dd4b4dbb2368751abd2c1a1c2c4c178c904da710 kickasstorrents-ws: update domains resolves #9333
+  * ed5914516198907a033a8cb162579a3138988ca3 torrenttip: bump domain
+  * 13a181d3d4e017d99ee1ed7e34c6553b4f6fdce9 torrentsome: bump domain
+  * 3f1ae345666e882e3f139ac207e8c1dea3ccb689 52bt: new domains
+  * 859fd2151d9cf91fa1c4852f9e8099ea0b584dac bitded: new selectors
+  * 29cf14bf443964250e943b4566412e8dd0c37db9 ncore: tag Hungarian movie and TV categories with HUN (#17353)
+  * b4c0a35f830a662bb772334a6fd1c7fdaa077ab1 Bump YamlDotNet from 18.1.1 to 18.1.2 (#17356)
+  * 572595dce4f583b15b4c9dbe484faebdf83192d6 Revert "ptying: removed. resolves #16597"
+  * 96aa60c4d54a03833cff0d90fcfc5806fadd2dbc xtremebytes: new login
+  * cb1dd666246ce3dbc9733d1a85675f5116f2f966 rutracker-ru: new cats
+  * 3fdd9379dea01909c41dd012942077815c5afca7 magnetcat: new alt domains
+  <details><summary><b>See More</b></summary>
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17839&view=logs).
+  * 1c828edcd6a5faf4083119919b3a54053014ec34 linuxtracker: new cats
+  * df79f339933ab3025295e98e55839d904bf634da goldengate: update cats yet again!
+  * 28b23a089d540f4146209c404d531a48b3e632d2 blueroms: fix download selector (#17355)
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.232-ls73
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17849&view=logs).</details>
+
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.242-ls74
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
