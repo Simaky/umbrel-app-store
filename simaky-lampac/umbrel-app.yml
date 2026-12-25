@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.93.2-patch.12"
+version: "1.93.2-patch.13"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,36 +44,27 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.257-ls75.
+  Lampac 1.93.2 with TorrServer MatriX.152, Jackett v0.25.267-ls76.
 
-  Jackett v0.25.257-ls75:
+  Jackett v0.25.267-ls76:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.257-ls75/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.267-ls76/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.242-ls74...v0.25.257-ls75
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.257-ls75...v0.25.267-ls76
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * c3bfb53d0e8564592b85b3009165fe35ed0567f2 Add vultu a Brazilian private tracker (#17362) resolves #17363
-  * 41ca48e6dfd7b2dfc7e5fb1bda903b5f0797deb2 crnaberza: new login and row selectors resolves #4644
-  * caea8b85d1e9611e343c33d716a27f28c52d43a4 pepetorrent: lint  #17359
-  * 3f75c4e7cc25a40bd4abf349395256bb76f53334 tmghub: use standard cat fields
-  * ed0e6dbf16053491ea711b5444d8f9d5ffa3eadb magnetz: use standard cat fields
-  * 8119fe7e2ad5d1fb13147a6bca9550a931667597 add pepetorrent a private site. resolves #17359
-  * c14d58ef4f12a98ad4e4e047619550ad62ee29dc linuxtracker: new cats
-  * c229d26811d1a2182927bfcaf0d8e40675a9c91e tidyup #17357 and  #17358
-  * 57ae39f3e5f1c9f9a8e6b728c6b91b5709c2681e retroflix: switch to torznab (#17358)
-  * 9e328b0d1a1be385a0d7118c3d734ff1a3198e00 speedapp: switch to torznab (#17357)
+  * a5f259217a37c0932552f77a19ef99eb793045fc fix #17358 restore retroflix.yml
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17864&view=logs).
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17874&view=logs).
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.257-ls75
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.267-ls76
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
