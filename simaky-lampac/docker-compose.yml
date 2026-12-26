@@ -30,7 +30,7 @@ services:
       - ${APP_DATA_DIR}/repository.yaml:/lampac/module/repository.yaml:ro
 
   torrserver:
-    image: ghcr.io/yourok/torrserver:MatriX.152@sha256:3931b898b70cd30364efaebf1432fe4691237f33279653c534ee68dc1a412d4a
+    image: ghcr.io/yourok/torrserver:MatriX.153@sha256:75e1427188bafa0e184ba96e7c7fabb0042cf2827d0d8c7aeb53e88ba10aece7
     restart: on-failure
     ports:
       # Lampa apps on your TV and phone stream from TorrServer directly.
@@ -39,7 +39,7 @@ services:
       - ${APP_DATA_DIR}/data/torrserver:/opt/ts
 
   jackett:
-    image: linuxserver/jackett:v0.25.267-ls76@sha256:f7837f07b1c571c623220a98fc51735262e2e7d06abede090ea2d5b121db6178
+    image: linuxserver/jackett:v0.25.273-ls77@sha256:5d4f4e32a8828727d26d6401ddfa8792e815ee3e6a221fb30021a5a6cbc35035
     restart: on-failure
     ports:
       # Jackett web UI, where you add Toloka and other trackers.
