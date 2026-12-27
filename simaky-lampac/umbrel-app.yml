@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.93.2-patch.14"
+version: "1.93.2-patch.15"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,52 +44,42 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.93.2 with TorrServer MatriX.153, Jackett v0.25.273-ls77.
+  Lampac 1.93.2 with TorrServer MatriX.153, Jackett v0.25.282-ls78.
 
-  TorrServer MatriX.153:
-  ## What's Changed
-  * Исправление бага с закрытием кэша торрента от watchTDir by @alexve1d-hash in https://github.com/YouROK/TorrServer/pull/1010
-  * chore(deps): bump cross-spawn from 7.0.6 to 7.1.2 in /web by @dependabot[bot] in https://github.com/YouROK/TorrServer/pull/1009
-  * waf: also match X-Lampa-Origin in the referer blocklist by @pavelpikta in https://github.com/YouROK/TorrServer/pull/1018
-  * Add direct Google Cast support to the web player by @uPagge in https://github.com/YouROK/TorrServer/pull/912
-  * chore(deps): bump github.com/go-openapi/swag/yamlutils from 0.25.4 to 0.27.1 in /server by @dependabot[bot] in https://github.com/YouROK/TorrServer/pull/1015
-  * chore(deps): bump semver from 5.7.2 to 5.7.3 in /web by @dependabot[bot] in https://github.com/YouROK/TorrServer/pull/1019
-  * chore(deps): bump github.com/go-openapi/swag/yamlutils from 0.25.4 to 0.27.1 in /server/mobile/torrserverkit by @dependabot[bot] in https://github.com/YouROK/TorrServer/pull/1016
-  * Add mDNS hostname and interface options by @DenisPryt in https://github.com/YouROK/TorrServer/pull/1017
-  * Add Movento as an external player by @apex-solutions-lab in https://github.com/YouROK/TorrServer/pull/1020
-  * chore(deps): bump axios from 1.20.0 to 1.21.0 in /web by @dependabot[bot] in https://github.com/YouROK/TorrServer/pull/1024
-  * chore(deps): bump axios from 1.21.0 to 1.22.0 in /web by @dependabot[bot] in https://github.com/YouROK/TorrServer/pull/1026
-  * fix(m3u): attach only audio and subtitle files as externa
-  ...
-
-  https://github.com/YouROK/TorrServer/releases/tag/MatriX.153
-
-  Jackett v0.25.273-ls77:
+  Jackett v0.25.282-ls78:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.273-ls77/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.282-ls78/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.267-ls76...v0.25.273-ls77
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.273-ls77...v0.25.282-ls78
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * 4dbfdb59062a6d08a0aacc65b1805fedf4a57370 world-torrent; nre alt domain
-  * 050c9487ac038c34eea503fd40ad4ef156e859d5 52bt: new domains
-  * 3802e401f3cc29c42d68fab38d09aad4c25129da cangbaoge: fix d41c1e151fd530d4a3fbed238dcf90559230d0e4 #16231
-  * d41c1e151fd530d4a3fbed238dcf90559230d0e4 cangbaoge: site replaced nexus with new engine. use torznab API. resolves #16231
-  * 325e707a57ea23d644cafd97b096a71f0b133878 assorted nexus: bump engine tag
-  * dd5e3eda1d97d1af159d312bfaa1516c456ef991 world-torrent: new domain
-  * 0f60ba79d8c5775833d4fa747d41705a1c74629c magnetcat: new alt domains
-  * 0aef95be2a99daf2cf6106564218b6680e65ac11 bluebird: update date handling.
+  * f29e29c23ad9b598ea98cd219b192ae2b898fdeb animeworld: -> 8.3.6
+  * 97c5f087cd722d0125c3296687002abbdd145018 hdbao-api  #15893
+  * 921700961d3ee97a03550042a6da735c66acea8b hdbao: removed. resolves #15893
+  * 594d62f1beaf4563587909f78de16321f7c64ee1 torrentbyte: removed. resolves #16997
+  * cc69f8b43f2ac667b3e3e34c7962837153ef87ac sportshd: removed. resolves #17303
+  * e21132187ccad19e5c67433efb87f668e0b32956 f1carreras: removed. resolves #15273
+  * e1bfba248c8789a00b1690d20843b9b8f3853a5e assorted nexus: bump engine tag
+  * 472095db3da75bcef9bc1d4d81f72603530f4b43 assorted nexus: bump engine tag
+  * 538fd45e3fc2d78a38cb1c3cc892309754ed0db9 world-torrent: new alt domain
+  * 8af3c6ffac73e578120f55bea9fb6148dbd09804 noname-club: new cat
+  <details><summary><b>See More</b></summary>
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17880&view=logs).
+  * a5dec4403f232af3f7824b6f85d5a7cd92b95105 hdgalaktik: new size selector
+  * c65039d7e41b021c70604a1323c7f0f2897bf9ca extratorrent-st: new cat
+  * 652a13322086775cfa508c728a1fa47c97af2b58 add novahd-api #16236
+  * 9515c387e32a4975e2b34529bba7409995203fc5 assorted nexus: bump engine tag
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.273-ls77
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17889&view=logs).</details>
+
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.282-ls78
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
