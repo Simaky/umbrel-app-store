@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.93.2-patch.16"
+version: "1.93.2-patch.17"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,32 +44,44 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.93.2 with TorrServer MatriX.153, Jackett v0.25.295-ls79.
+  Lampac 1.93.2 with TorrServer MatriX.153, Jackett v0.25.307-ls80.
 
-  Jackett v0.25.295-ls79:
+  Jackett v0.25.307-ls80:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.295-ls79/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.307-ls80/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.282-ls78...v0.25.295-ls79
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.295-ls79...v0.25.307-ls80
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * ea878870af0d82b7e097bc224ffa06d56a131f94 world-torrent: new alt domain
-  * 3d83d543c111d29053e6115f254a905ce0c0b0a5 lostfilm: use the login form endpoint and encode credentials before form serialization (#17372)
-  * bfb8647e05e05b6d2a5307a7d142116314c6688e dontorrent: improve titles [ #17368 ]
-  * ba57e948c2a654920171377dca6c2a3bcefdd3af world-torrent: new alt domain
-  * b6c505775ac1f66c2c796471558ae7b36809c69e unbreakable: update doku cat
-  * e5b8502972b64ef2b360ecfd2c41796f59a3692f bitporn: bump engine tag
+  * 44c02ca6f11f96ddeff402f0f8a28252372b55b1 world-torrent; drop dup legacylink
+  * 9599402dcc6abb1a3442aed8936cacefc964bb7e world-torrent: new alt domains
+  * b5c62eda4e408215a04730668d4c4f0a22aad5ac torrenttip: bump domain
+  * 2b2dca9e80b7a4e8b98754290ad5fbebdbc47407 torrentsome: bump domain
+  * d3291fce8a8401029e49634b6f6cded88dc3a713 52bt: new domains
+  * e4cda0f579fc35e8f92ab78b3adc34fc7cf5bec8 myspleen-api: tidy up
+  * 4357b8a48ee3cd5c542840ebeb15d04eb72db393 shadow: new domain
+  * 919371d9c0444e694629ad0be984a9e7a8516331 assorted torznab indexers: switch to better method for selecting second cat
+  * 37eadb0d2d9b1dbd2b9139fe822b6f9858320632 MySpleen: Add API indexer (#17371)
+  * c2b5646b2385f81893f07ac2d44731b342286d69 turktorrent: new TLD
+  <details><summary><b>See More</b></summary>
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17902&view=logs).
+  * ebb929fd71af9aa34377f90e2de86d28b618c348 tamilmv: new TLD
+  * 32422a48a36ba3bb3312e27e9f5ae6328bee0b82 world-torrent: new alt domain
+  * 47fe73851b6d69f3a99703889ef882cd8c95d425 magnetcat: new alt domains
+  * 73b45220064feca8f53e8b02ad294f41b92388c9 eztv: readme  #16278
+  * 5053c0fc312a883380fa6628373ff0f9920b7850 c411: add alternative .tw domain
+  * b1ef9a67087c1f73ce5514e6f272f1685b9859d0 eztv: removed, every link is a malware. resolves #16278
+  * f4f04a05ac80
+  ...
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.295-ls79
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.307-ls80
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
