@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-newt
 category: networking
 name: Newt for Pangolin
-version: "1.22.2"
+version: "1.23.0"
 tagline: Share your Umbrel's apps and game servers through your own Pangolin server
 icon: https://raw.githubusercontent.com/fosrl/pangolin/1.24.0/public/logo/pangolin_orange_512x512.png
 description: >-
@@ -26,23 +26,29 @@ description: >-
 
   You need your own Pangolin server or Pangolin Cloud. This app only runs the connector.
 releaseNotes: |-
-  Newt 1.22.2.
+  Newt 1.23.0.
 
   ## Container Images
-  - GHCR: `ghcr.io/fosrl/newt@sha256:811c1b8c383f344b60e9a264bcc4b087496de9b4a56637e7fc78e3b43c587f34`
-  - Docker Hub: `docker.io/fosrl/newt@sha256:811c1b8c383f344b60e9a264bcc4b087496de9b4a56637e7fc78e3b43c587f34`
-  **Tag:** `1.22.2`
+  - GHCR: `ghcr.io/fosrl/newt@sha256:15e689ad40b9cfea2794430303805b6019ffe946e8be836945b5adb5082dbc56`
+  - Docker Hub: `docker.io/fosrl/newt@sha256:15e689ad40b9cfea2794430303805b6019ffe946e8be836945b5adb5082dbc56`
+  **Tag:** `1.23.0`
 
 
   ## What's Changed
-  * Add blueprints let K8S services add index-free targets to a shared resource
-  * Add blueprints allow naming K8S Service targets
-  * Fix keep a K8S service's first target name when it adds a target
+  - Fix reach IPv4 peers through NAT64 in SharedBind
+  - Fix crashing when invalid WireGuard keys are received
+  - Fix set the MTU on the Wintun adapter on Windows
+  - Improve skip installation when current Newt version is up to date
+  - Improve pick one address family for exit nodes by route
+  - Improve prefer native IPv6 over a CLAT and re-resolve exit nodes on demand
 
+  ## New Contributors
+  * @TuncTaylan made their first contribution in https://github.com/fosrl/newt/pull/512
+  * @The-Peacemaker made their first contribution in https://github.com/fosrl/newt/pull/518
 
-  **Full Changelog**: https://github.com/fosrl/newt/compare/1.22.1...1.22.2
+  **Full Changelog**: https://github.com/fosrl/newt/compare/1.22.2...1.23.0
 
-  https://github.com/fosrl/newt/releases/tag/1.22.2
+  https://github.com/fosrl/newt/releases/tag/1.23.0
 developer: Fossorial
 website: https://pangolin.net
 dependencies: []
