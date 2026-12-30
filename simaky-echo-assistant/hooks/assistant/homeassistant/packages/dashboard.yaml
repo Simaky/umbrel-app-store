@@ -117,7 +117,8 @@ template:
         unique_id: echo_gemini
         default_entity_id: binary_sensor.echo_gemini
         device_class: connectivity
-        state: "{{ integration_entities('google_generative_ai_conversation') | select('match', 'conversation') | reject('is_state', 'unavailable') | list | count > 0 }}"
+        # now() checks again every minute: after a reload of the integration nothing else would
+        state: "{% set _ = now() %}{{ integration_entities('google_generative_ai_conversation') | select('match', 'conversation') | reject('is_state', 'unavailable') | list | count > 0 }}"
       - name: Потрібна увага
         unique_id: echo_problem
         default_entity_id: binary_sensor.echo_problem
