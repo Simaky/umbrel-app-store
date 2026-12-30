@@ -31,6 +31,9 @@ services:
       - ${APP_DATA_DIR}/data/homeassistant:/config
       - ${APP_DATA_DIR}/hooks/assistant/homeassistant:/config/echo:ro
       - ${APP_DATA_DIR}/hooks/assistant/homeassistant/custom_sentences:/config/custom_sentences:ro
+      # Switches to the next agent or speech recognition when the first one fails. Version 0.5.0 of
+      # https://github.com/miguelangel-nubla/homeassistant-entity-fallback, unchanged.
+      - ${APP_DATA_DIR}/hooks/assistant/homeassistant/custom_components/entity_fallback:/config/custom_components/entity_fallback:ro
       - ${APP_DATA_DIR}/data/control:/control
 
   # Text to speech, at piper:10200. The voice is downloaded on the first start.
@@ -41,6 +44,16 @@ services:
     command: ["--voice", "uk_UA-mykyta-high"]
     volumes:
       - ${APP_DATA_DIR}/data/piper:/data
+
+  # Speech to text on the processor, at speech:10300, for when Gemini can't. The model (630 MB) is downloaded
+  # on the first start.
+  speech:
+    image: ghcr.io/tboby/wyoming-onnx-asr:v0.5.0@sha256:9b2ccdd52c7aa83e36a2d674de749c4c01bd6bb1e23ea45dd85befb9fc013340
+    restart: on-failure
+    mem_limit: 2g
+    command: ["--uri", "tcp://0.0.0.0:10300", "--model-multilingual", "nemo-parakeet-tdt-0.6b-v3", "--quantization", "int8"]
+    volumes:
+      - ${APP_DATA_DIR}/data/speech:/data
 
   music-assistant:
     image: ghcr.io/music-assistant/server:2.11.3@sha256:76c2bbd2aad8557a600a68861ab917f5cbe181daf041500a77a3e6481628744c

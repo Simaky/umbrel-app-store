@@ -1,0 +1,52 @@
+speak:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: tts
+    media_player_entity_id:
+      required: true
+      selector:
+        entity:
+          domain: media_player
+          multiple: true
+    message:
+      required: true
+      example: "La cena está lista"
+      selector:
+        text:
+          multiline: true
+    language:
+      example: "es-ES"
+      selector:
+        text:
+    options:
+      advanced: true
+      example: '{"voice": "davefx"}'
+      selector:
+        object:
+    cache:
+      default: true
+      selector:
+        boolean:
+    require:
+      default: all
+      selector:
+        select:
+          translation_key: require
+          options:
+            - all
+            - any
+    fetch_timeout:
+      default: 10
+      selector:
+        number:
+          min: 0.5
+          max: 120
+          step: 0.5
+          unit_of_measurement: s
+          mode: box
+    pre_announce:
+      selector:
+        boolean:

@@ -6,9 +6,9 @@ command_line:
       unique_id: echo_server_status
       command: python3 /config/echo/status.py
       scan_interval: 30
-      command_timeout: 10
+      command_timeout: 15
       value_template: "{{ 'ok' if value_json.memory_percent is defined else 'unknown' }}"
-      json_attributes: [memory_percent, load_percent, disk_free_gb, backup_time, youtube, piper, music_assistant, youtube_tokens]
+      json_attributes: [memory_percent, load_percent, disk_free_gb, backup_time, youtube, piper, speech, music_assistant, youtube_tokens, ollama]
 
 template:
   - sensor:
@@ -53,6 +53,22 @@ template:
         state: >-
           {{ {'ok': 'Працює', 'expired': 'Потрібні нові cookie', 'blocked': 'YouTube не віддає звук'}.get(state_attr('sensor.echo_server_status', 'youtube'), 'Невідомо') }}
 
+      # From the chain of agents that Entity Fallback makes
+      - name: Останнім відповідав
+        unique_id: echo_answered_by
+        default_entity_id: sensor.echo_answered_by
+        icon: mdi:head-cog-outline
+        state: >-
+          {% set chain = expand(integration_entities('entity_fallback')) | selectattr('domain', 'eq', 'sensor')
+             | selectattr('attributes.primary', 'defined') | selectattr('attributes.primary', 'match', 'conversation') | first | default(none) %}
+          {{ 'Ще ніхто' if not chain or chain.state in ['unknown', 'unavailable']
+             else 'Основна модель' if chain.state == chain.attributes.primary else 'Запасна модель' }}
+        attributes:
+          reason: >-
+            {% set chain = expand(integration_entities('entity_fallback')) | selectattr('domain', 'eq', 'sensor')
+               | selectattr('attributes.primary', 'defined') | selectattr('attributes.primary', 'match', 'conversation') | first | default(none) %}
+            {{ (chain.attributes.engines | first).get('error', '') if chain else '' }}
+
       # Only wakes up media_player.echo_player: see there
       - name: Echo player updated
         unique_id: echo_player_updated
@@ -66,6 +82,18 @@ template:
         device_class: connectivity
         availability: "{{ state_attr('sensor.echo_server_status', 'piper') is not none }}"
         state: "{{ state_attr('sensor.echo_server_status', 'piper') }}"
+      - name: Запасний слух (Parakeet)
+        unique_id: echo_speech
+        default_entity_id: binary_sensor.echo_speech
+        device_class: connectivity
+        availability: "{{ state_attr('sensor.echo_server_status', 'speech') is not none }}"
+        state: "{{ state_attr('sensor.echo_server_status', 'speech') }}"
+      - name: Запасна модель (Ollama)
+        unique_id: echo_ollama
+        default_entity_id: binary_sensor.echo_ollama
+        device_class: connectivity
+        availability: "{{ state_attr('sensor.echo_server_status', 'ollama') is not none }}"
+        state: "{{ state_attr('sensor.echo_server_status', 'ollama') }}"
       - name: Music Assistant
         unique_id: echo_music_assistant
         default_entity_id: binary_sensor.echo_music_assistant
@@ -90,7 +118,7 @@ template:
         device_class: problem
         state: >-
           {{ state_attr('sensor.echo_server_status', 'youtube') in ['expired', 'blocked']
-             or ['binary_sensor.echo_piper', 'binary_sensor.echo_music_assistant', 'binary_sensor.echo_youtube_tokens', 'binary_sensor.echo_gemini'] | select('is_state', 'off') | list | count > 0
+             or ['binary_sensor.echo_piper', 'binary_sensor.echo_speech', 'binary_sensor.echo_music_assistant', 'binary_sensor.echo_youtube_tokens', 'binary_sensor.echo_gemini'] | select('is_state', 'off') | list | count > 0
              or as_timestamp(now()) - (state_attr('sensor.echo_server_status', 'backup_time') | float(0)) > 26 * 3600 }}
 
 # The player that the voice commands would use

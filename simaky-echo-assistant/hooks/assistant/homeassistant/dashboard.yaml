@@ -108,8 +108,20 @@ views:
             icon: mdi:server
           - {type: tile, entity: binary_sensor.echo_gemini, icon: mdi:creation, color: green}
           - {type: tile, entity: binary_sensor.echo_piper, icon: mdi:account-voice, color: green}
+          - {type: tile, entity: binary_sensor.echo_speech, icon: mdi:ear-hearing, color: green}
+          - {type: tile, entity: binary_sensor.echo_ollama, icon: mdi:head-cog, color: green}
           - {type: tile, entity: binary_sensor.echo_music_assistant, icon: mdi:music-box, color: green}
           - {type: tile, entity: binary_sensor.echo_youtube_tokens, icon: mdi:key-variant, color: green}
+          - type: tile
+            entity: sensor.echo_answered_by
+            grid_options: {columns: full}
+          - type: markdown
+            visibility:
+              - {condition: state, entity: sensor.echo_answered_by, state: Запасна модель}
+            content: >-
+              Gemini не відповідає, тож відповідає запасна модель. Причина:
+              {{ state_attr('sensor.echo_answered_by', 'reason') }}
+            grid_options: {columns: full}
           - type: tile
             entity: sensor.echo_youtube
             grid_options: {columns: full}

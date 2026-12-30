@@ -1,0 +1,192 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Entity Fallback",
+        "menu_options": {
+          "tts": "Cadena de texto a voz",
+          "stt": "Cadena de voz a texto",
+          "conversation": "Cadena de conversación"
+        },
+        "description": "¿De qué tipo de entidades se compone la cadena?"
+      },
+      "tts": {
+        "title": "Cadena de texto a voz",
+        "data": {
+          "name": "Nombre",
+          "engines": "Motores, por orden de preferencia",
+          "timeout": "Tiempo de espera",
+          "cooldown": "Tiempo de exclusión",
+          "per_engine": "Revisar los ajustes de cada motor"
+        },
+        "data_description": {
+          "engines": "El primero es el principal. Los demás se prueban en orden cuando falla. Arrastra para reordenar.",
+          "timeout": "Segundos que un motor puede estar sin responder, una vez que tiene su entrada, antes de probar el siguiente.",
+          "cooldown": "Segundos durante los que se omite un motor que ha fallado antes de volver a probarlo.",
+          "per_engine": "Continúa con un formulario por motor para elegir su idioma, voz y tiempo de espera. Si está desactivado, se conservan los ajustes que cada motor ya tiene."
+        }
+      },
+      "stt": {
+        "title": "Cadena de voz a texto",
+        "data": {
+          "name": "Nombre",
+          "engines": "Motores, por orden de preferencia",
+          "timeout": "Tiempo de espera",
+          "cooldown": "Tiempo de exclusión",
+          "per_engine": "Revisar los ajustes de cada motor"
+        },
+        "data_description": {
+          "engines": "El primero es el principal. Los demás se prueban en orden cuando falla. Arrastra para reordenar.",
+          "timeout": "Segundos que un motor puede estar sin responder, una vez que tiene su entrada, antes de probar el siguiente.",
+          "cooldown": "Segundos durante los que se omite un motor que ha fallado antes de volver a probarlo.",
+          "per_engine": "Continúa con un formulario por motor para elegir su idioma, voz y tiempo de espera. Si está desactivado, se conservan los ajustes que cada motor ya tiene."
+        }
+      },
+      "conversation": {
+        "title": "Cadena de conversación",
+        "data": {
+          "name": "Nombre",
+          "engines": "Motores, por orden de preferencia",
+          "timeout": "Tiempo de espera",
+          "cooldown": "Tiempo de exclusión",
+          "per_engine": "Revisar los ajustes de cada motor"
+        },
+        "data_description": {
+          "engines": "El primero es el principal. Los demás se prueban en orden cuando falla. Arrastra para reordenar.",
+          "timeout": "Segundos que un agente puede tardar en dar la primera señal de vida (el principio de su respuesta, o toda ella) antes de probar el siguiente.",
+          "cooldown": "Segundos durante los que se omite un motor que ha fallado antes de volver a probarlo.",
+          "per_engine": "Continúa con un formulario por motor para elegir su idioma, voz y tiempo de espera. Si está desactivado, se conservan los ajustes que cada motor ya tiene."
+        }
+      },
+      "engine": {
+        "title": "Motor {position} de {total}: {engine}",
+        "description": "Ajustes de `{entity_id}` en esta cadena. Deja un campo vacío para que decida la cadena.",
+        "data": {
+          "language": "Idioma",
+          "voice": "Voz",
+          "timeout": "Tiempo de espera",
+          "other_options": "Otras opciones",
+          "pass_on_empty": "Pasar una transcripción vacía"
+        },
+        "data_description": {
+          "language": "El idioma que se pide a este motor. Vacío: el idioma solicitado, o el más parecido que admita el motor. Un motor apagado no muestra idiomas; escribe el código.",
+          "voice": "La voz con la que habla este motor. Vacío: la predeterminada del motor. La lista corresponde al idioma que estaba puesto al abrir este formulario; se puede escribir cualquier otro identificador de voz.",
+          "timeout": "Segundos que este motor puede estar sin responder. Vacío: el tiempo de espera de la cadena.",
+          "other_options": "Otras opciones que enviar a este motor, en YAML.",
+          "pass_on_empty": "Voz a texto: cuando este motor no reconoce nada, el siguiente motor recibe el mismo audio. Actívalo en motores con un conjunto fijo de frases, como speech-to-phrase. No cuenta como fallo."
+        }
+      }
+    },
+    "error": {
+      "no_engines": "Elige al menos un motor.",
+      "duplicate_engines": "Un motor solo puede estar una vez en la cadena.",
+      "nested_fallback": "Una entidad de Entity Fallback no puede formar parte de una cadena.",
+      "invalid_options": "Las opciones deben ser pares de nombre de opción y valor."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cadena de respaldo",
+        "data": {
+          "engines": "Motores, por orden de preferencia",
+          "timeout": "Tiempo de espera",
+          "cooldown": "Tiempo de exclusión",
+          "per_engine": "Revisar los ajustes de cada motor"
+        },
+        "data_description": {
+          "engines": "El primero es el principal. Los demás se prueban en orden cuando falla. Arrastra para reordenar.",
+          "timeout": "Segundos que un motor puede estar sin responder, una vez que tiene su entrada, antes de probar el siguiente.",
+          "cooldown": "Segundos durante los que se omite un motor que ha fallado antes de volver a probarlo.",
+          "per_engine": "Continúa con un formulario por motor para elegir su idioma, voz y tiempo de espera. Si está desactivado, se conservan los ajustes que cada motor ya tiene."
+        }
+      },
+      "engine": {
+        "title": "Motor {position} de {total}: {engine}",
+        "description": "Ajustes de `{entity_id}` en esta cadena. Deja un campo vacío para que decida la cadena.",
+        "data": {
+          "language": "Idioma",
+          "voice": "Voz",
+          "timeout": "Tiempo de espera",
+          "other_options": "Otras opciones",
+          "pass_on_empty": "Pasar una transcripción vacía"
+        },
+        "data_description": {
+          "language": "El idioma que se pide a este motor. Vacío: el idioma solicitado, o el más parecido que admita el motor. Un motor apagado no muestra idiomas; escribe el código.",
+          "voice": "La voz con la que habla este motor. Vacío: la predeterminada del motor. La lista corresponde al idioma que estaba puesto al abrir este formulario; se puede escribir cualquier otro identificador de voz.",
+          "timeout": "Segundos que este motor puede estar sin responder. Vacío: el tiempo de espera de la cadena.",
+          "other_options": "Otras opciones que enviar a este motor, en YAML.",
+          "pass_on_empty": "Voz a texto: cuando este motor no reconoce nada, el siguiente motor recibe el mismo audio. Actívalo en motores con un conjunto fijo de frases, como speech-to-phrase. No cuenta como fallo."
+        }
+      }
+    },
+    "error": {
+      "no_engines": "Elige al menos un motor.",
+      "duplicate_engines": "Un motor solo puede estar una vez en la cadena.",
+      "nested_fallback": "Una entidad de Entity Fallback no puede formar parte de una cadena.",
+      "invalid_options": "Las opciones deben ser pares de nombre de opción y valor."
+    }
+  },
+  "issues": {
+    "missing_engines": {
+      "title": "{chain}: un motor ya no existe",
+      "description": "La cadena {chain} contiene entidades que ya no existen: {engines}.\n\nSe omiten en cada petición. Abre los ajustes de la cadena y quítalas o sustitúyelas."
+    },
+    "tts_cache_unsupported": {
+      "title": "La voz de respaldo se queda en la caché",
+      "description": "Entity Fallback no ha podido quitar de la caché de texto a voz el audio generado por un motor de respaldo. El respaldo sigue funcionando, pero una frase dicha por un motor de respaldo conserva esa voz mientras siga en la caché, aunque el principal ya haya vuelto.\n\nNormalmente significa que Home Assistant {version} ha cambiado el funcionamiento de la caché. Comprueba si hay una actualización de Entity Fallback o notifícalo."
+    }
+  },
+  "services": {
+    "speak": {
+      "name": "Hablar",
+      "description": "Dice un mensaje en reproductores multimedia y falla si no se entregó: si no se generó audio, o si un reproductor no lo descargó.",
+      "fields": {
+        "entity_id": {
+          "name": "Entidad de texto a voz",
+          "description": "El motor que habla. Una cadena o cualquier otra entidad de texto a voz."
+        },
+        "media_player_entity_id": {
+          "name": "Reproductores multimedia",
+          "description": "Los reproductores en los que hablar."
+        },
+        "message": {
+          "name": "Mensaje",
+          "description": "El texto que se dice."
+        },
+        "language": {
+          "name": "Idioma",
+          "description": "El idioma en el que hablar. Vacío para el predeterminado del motor."
+        },
+        "options": {
+          "name": "Opciones",
+          "description": "Opciones para el motor, como una voz."
+        },
+        "cache": {
+          "name": "Caché",
+          "description": "Guardar el audio, para no generar otra vez el mismo mensaje."
+        },
+        "require": {
+          "name": "Entrega exigida",
+          "description": "Si todos los reproductores deben descargar el audio, o basta con uno."
+        },
+        "fetch_timeout": {
+          "name": "Tiempo de descarga",
+          "description": "Segundos que tienen los reproductores para descargar el audio."
+        },
+        "pre_announce": {
+          "name": "Aviso previo",
+          "description": "Si Music Assistant toca su aviso sonoro antes del mensaje. Vacío para lo que decida Music Assistant, que es sin aviso. Los demás reproductores lo ignoran."
+        }
+      }
+    }
+  },
+  "selector": {
+    "require": {
+      "options": {
+        "all": "Todos los reproductores",
+        "any": "Al menos un reproductor"
+      }
+    }
+  }
+}

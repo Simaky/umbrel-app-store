@@ -1,0 +1,316 @@
+"""Conversation agent that fails over between other conversation entities."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from dataclasses import replace
+from typing import Any, Literal
+
+from homeassistant.components.conversation import (
+    AssistantContent,
+    ChatLog,
+    ConversationEntity,
+    ConversationEntityFeature,
+    ConversationInput,
+    ConversationResult,
+    ToolResultContent,
+)
+from homeassistant.components.conversation.const import DATA_COMPONENT
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import intent
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.restore_state import ExtraStoredData
+from homeassistant.util import language as language_util
+
+from .chain import Chain, EngineConfig, describe
+
+_LOGGER = logging.getLogger(__name__)
+
+# How long a timed-out agent gets to stop before the next one is started.
+_CANCEL_GRACE = 1.0
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Set up the conversation entity of a chain."""
+    async_add_entities([FallbackConversation(entry)])
+
+
+class _PrimaryFacts(ExtraStoredData):
+    """What the primary offers, kept for when its entity does not exist."""
+
+    def __init__(self, data: dict[str, Any]) -> None:
+        """Wrap the facts."""
+        self.data = data
+
+    def as_dict(self) -> dict[str, Any]:
+        """Return the facts."""
+        return self.data
+
+
+class _Failed(Exception):
+    """An agent did not answer.
+
+    `safe` says whether it failed before doing anything: only then may the
+    next agent be given the same request. `error` or `result` is what the
+    agent itself raised or returned, passed on when no agent is left.
+    """
+
+    def __init__(
+        self,
+        reason: str,
+        safe: bool,
+        *,
+        error: Exception | None = None,
+        result: ConversationResult | None = None,
+    ) -> None:
+        """Describe the failure."""
+        super().__init__(reason)
+        self.safe = safe
+        self.error = error
+        self.result = result
+
+
+class FallbackConversation(ConversationEntity):
+    """Answers with the first agent of the chain that can.
+
+    An agent is only replaced by the next one while it has done nothing: no
+    tool called and no text produced. After that a second agent would repeat
+    an action or talk over the first, so the failure is passed on instead.
+
+    Languages, streaming and features are those of the primary, remembered
+    across restarts like the other kinds.
+    """
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        """Initialize the entity."""
+        self._chain: Chain = entry.runtime_data
+        self._attr_name = entry.title
+        self._attr_unique_id = entry.entry_id
+        self._facts: dict[str, Any] | None = None
+
+    async def async_added_to_hass(self) -> None:
+        """Restore what the primary offered before the restart."""
+        await super().async_added_to_hass()
+        if (
+            self._facts is None
+            and (last := await self.async_get_last_extra_data())
+            and last.as_dict().get("primary") == self._chain.primary
+        ):
+            self._facts = last.as_dict()
+
+    @property
+    def extra_restore_state_data(self) -> ExtraStoredData | None:
+        """Save what the primary offers."""
+        facts = self._primary_facts()
+        return _PrimaryFacts(facts) if facts else None
+
+    def _engine(self, entity_id: str | None) -> ConversationEntity | None:
+        if entity_id is None:
+            return None
+        return self.hass.data[DATA_COMPONENT].get_entity(entity_id)
+
+    @staticmethod
+    def _facts_of(entity: ConversationEntity) -> dict[str, Any]:
+        languages = entity.supported_languages
+        return {
+            "languages": languages if languages == "*" else list(languages),
+            "streaming": entity.supports_streaming,
+            "features": int(entity.supported_features or 0),
+        }
+
+    def _primary_facts(self) -> dict[str, Any] | None:
+        """Return what the primary offers, live or remembered.
+
+        While the primary has never been seen, the next agent that exists
+        stands in for it.
+        """
+        if primary := self._engine(self._chain.primary):
+            self._facts = {"primary": primary.entity_id, **self._facts_of(primary)}
+        if self._facts is not None:
+            return self._facts
+        for engine in self._chain.engines:
+            if entity := self._engine(engine.entity_id):
+                return self._facts_of(entity)
+        return None
+
+    @property
+    def supported_languages(self) -> list[str] | Literal["*"]:
+        """Return the primary agent's languages."""
+        if facts := self._primary_facts():
+            languages = facts["languages"]
+            return "*" if languages == "*" else list(languages)
+        return "*"
+
+    @property
+    def supports_streaming(self) -> bool:
+        """Return whether the primary agent streams its answer.
+
+        An agent that does not stream is fine behind one that does: its
+        answer is then spoken once it is complete.
+        """
+        if facts := self._primary_facts():
+            return bool(facts["streaming"])
+        return False
+
+    @property
+    def supported_features(self) -> ConversationEntityFeature:
+        """Return the primary agent's features."""
+        if facts := self._primary_facts():
+            return ConversationEntityFeature(facts["features"])
+        return ConversationEntityFeature(0)
+
+    async def async_prepare(self, language: str | None = None) -> None:
+        """Let every agent prepare."""
+        for engine in self._chain.engines:
+            if entity := self._engine(engine.entity_id):
+                await entity.async_prepare(language)
+
+    async def _async_handle_message(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult:
+        """Return the answer of the first agent that gives one."""
+        chain = self._chain
+        last: _Failed | None = None
+        errors: list[str] = []
+        for engine in chain.candidates():
+            try:
+                result = await self._async_try_engine(engine, user_input, chat_log)
+            except _Failed as err:
+                chain.record_failure(engine, describe(err))
+                errors.append(f"{engine.entity_id}: {describe(err)}")
+                last = err
+                if not err.safe:
+                    break
+                continue
+            chain.record_success(engine)
+            return result
+
+        if last is not None and last.result is not None:
+            return last.result
+        if last is not None and last.error is not None:
+            raise last.error
+        # This sentence is spoken to the user. The reasons are in the log and
+        # on the "served by" sensor.
+        _LOGGER.error("No agent of %s answered: %s", self.entity_id, "; ".join(errors))
+        raise HomeAssistantError("None of the conversation agents answered")
+
+    async def _async_try_engine(
+        self, engine: EngineConfig, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult:
+        entity = self._engine(engine.entity_id)
+        if entity is None or not entity.available:
+            raise _Failed("entity is not available", safe=True)
+
+        # The agent opens the conversation again and is handed this same
+        # chat log, so what it does can be seen here as it happens.
+        start = len(chat_log.content)
+        alive = asyncio.Event()
+        spoke = False
+        outer = chat_log.delta_listener
+
+        def listener(log: ChatLog, delta: dict[str, Any]) -> None:
+            nonlocal spoke
+            alive.set()
+            if (
+                delta.get("content")
+                or delta.get("tool_calls")
+                or delta.get("role") == "tool_result"
+            ):
+                spoke = True
+            if outer is not None:
+                outer(log, delta)
+
+        def untouched() -> bool:
+            """Return True if the agent called no tool and produced no text."""
+            if spoke:
+                return False
+            for content in chat_log.content[start:]:
+                if isinstance(content, ToolResultContent):
+                    return False
+                if isinstance(content, AssistantContent) and (
+                    content.content or content.tool_calls
+                ):
+                    return False
+            return True
+
+        def failed(reason: str, *, stopped: bool = True, **what: Any) -> _Failed:
+            # An agent that is still running could yet call a tool.
+            safe = stopped and untouched()
+            if safe:
+                # Leave no trace of the failed agent for the next one to read.
+                del chat_log.content[start:]
+            return _Failed(reason, safe, **what)
+
+        entity.async_set_context(user_input.context)
+        request = replace(
+            user_input,
+            agent_id=engine.entity_id,
+            conversation_id=chat_log.conversation_id,
+            language=self._language(engine, entity, user_input.language),
+        )
+        chat_log.delta_listener = listener
+        task = self.hass.async_create_task(
+            entity.internal_async_process(request),
+            "entity_fallback_agent",
+            eager_start=True,
+        )
+        waiter = asyncio.ensure_future(alive.wait())
+        try:
+            # The timeout is for the first sign of life. After that the agent
+            # may take as long as its tools and its answer need.
+            await asyncio.wait(
+                {task, waiter},
+                timeout=engine.timeout,
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            if not task.done() and not alive.is_set():
+                task.cancel()
+                await asyncio.wait({task}, timeout=_CANCEL_GRACE)
+                raise failed(
+                    f"no sign of life within {engine.timeout:g} s",
+                    stopped=task.done(),
+                )
+            try:
+                result = await task
+            except Exception as err:
+                raise failed(describe(err), error=err) from err
+        finally:
+            waiter.cancel()
+            if not task.done():
+                task.cancel()
+            chat_log.delta_listener = outer
+
+        response = result.response
+        if (
+            response.response_type is intent.IntentResponseType.ERROR
+            and response.error_code is intent.IntentResponseErrorCode.UNKNOWN
+        ):
+            # How an agent reports that it could not work at all. Its other
+            # errors (nothing matched, no such device) are answers.
+            speech = response.speech.get("plain", {}).get("speech")
+            raise failed(speech or "agent returned an error", result=result)
+        return result
+
+    @staticmethod
+    def _language(
+        engine: EngineConfig, entity: ConversationEntity, requested: str
+    ) -> str:
+        """Return the language to ask the agent in."""
+        supported = entity.supported_languages
+        if supported == "*":
+            return engine.language or requested
+        for wanted in (engine.language, requested):
+            if wanted is None:
+                continue
+            if wanted in supported:
+                return wanted
+            if matches := language_util.matches(wanted, supported):
+                return matches[0]
+        return requested

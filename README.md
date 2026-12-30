@@ -65,6 +65,26 @@ right after copying, without signing out.
 </details>
 
 <details>
+<summary><b>Keep working when Gemini's free limit runs out</b></summary>
+
+<br>
+
+Gemini both hears you and answers, so it needs two spares. Speech recognition is in the app already and uses about
+1.5 GB of memory. The model needs the **Ollama** app and, to be quick enough, a graphics card.
+
+1. Install **Ollama** from the Umbrel App Store.
+2. In **Settings → Devices & services**, add:
+   - **Ollama**: `http://ollama_ollama_1:11434`, then a conversation agent with a model that knows your language and
+     can use tools, for example `gemma4:e4b-it-qat`. Let it control Home Assistant.
+   - **Wyoming Protocol**: host `speech`, port `10300`
+   - **Entity Fallback**, twice: conversation agents (Gemini, then Ollama) and speech-to-text (Gemini, then onnx-asr)
+3. In **Settings → Voice assistants**, choose the two new entries in your assistant instead of Gemini.
+
+The dashboard shows whether the spare model answered last, and why.
+
+</details>
+
+<details>
 <summary><b>Backup and restore</b></summary>
 
 <br>

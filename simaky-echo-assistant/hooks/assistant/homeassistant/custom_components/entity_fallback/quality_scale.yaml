@@ -1,0 +1,118 @@
+# Where this integration stands against Home Assistant's integration quality
+# scale. It is a custom integration, so nothing checks this file; it is kept
+# as an honest checklist. Rules about devices, discovery, authentication and
+# polling do not apply: a chain talks to other entities, not to a device or a
+# service.
+rules:
+  # Bronze
+  action-setup: done
+  appropriate-polling:
+    status: exempt
+    comment: Nothing is polled.
+  brands: done
+  common-modules: done
+  config-flow-test-coverage: done
+  config-flow: done
+  dependency-transparency:
+    status: exempt
+    comment: No requirements.
+  docs-actions: done
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name:
+    status: todo
+    comment: >-
+      Entities are named from the chain's title and have no device. A device
+      per chain prefixed the entity ids with its name; needs a way to keep the
+      existing ids.
+  runtime-data: done
+  test-before-configure:
+    status: exempt
+    comment: There is no connection to test.
+  test-before-setup:
+    status: exempt
+    comment: >-
+      A chain loads without its engines on purpose, so it can stand in for a
+      primary whose integration failed to load.
+  unique-config-entry:
+    status: exempt
+    comment: Any number of chains may exist, including over the same engines.
+
+  # Silver
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable:
+    status: exempt
+    comment: >-
+      A chain is available by design while any engine might answer; the
+      problem sensor reports a failing primary.
+  integration-owner: done
+  log-when-unavailable:
+    status: done
+    comment: One warning when an engine starts failing and one line when it works again.
+  parallel-updates:
+    status: exempt
+    comment: Nothing is polled and no entity is commanded.
+  reauthentication-flow:
+    status: exempt
+    comment: No authentication.
+  test-coverage:
+    status: done
+    comment: Measured in CI, which fails under 90 %.
+
+  # Gold
+  devices:
+    status: todo
+    comment: See has-entity-name.
+  diagnostics: done
+  discovery-update-info:
+    status: exempt
+    comment: Nothing to discover.
+  discovery:
+    status: exempt
+    comment: Nothing to discover.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices:
+    status: exempt
+    comment: No devices.
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: No devices.
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default:
+    status: exempt
+    comment: Three entities per chain, all wanted.
+  entity-translations:
+    status: todo
+    comment: Entity names are built from the chain's title in English.
+  exception-translations:
+    status: todo
+  icon-translations:
+    status: todo
+  reconfiguration-flow:
+    status: done
+    comment: Everything is in the options flow; the title is renamed from the entry's menu.
+  repair-issues: done
+  stale-devices:
+    status: exempt
+    comment: No devices.
+
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: No dependencies.
+  inject-websession:
+    status: exempt
+    comment: Makes no requests of its own.
+  strict-typing: done

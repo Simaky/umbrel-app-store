@@ -44,6 +44,7 @@ $ImageApps = @(
         @{ Name = 'Music Assistant'; Repo = 'music-assistant/server'; Image = 'ghcr.io/music-assistant/server' },
         # Releases are tagged v2.5.7, the image 2.5.7.
         @{ Name = 'Piper'; Repo = 'rhasspy/wyoming-piper'; Image = 'rhasspy/wyoming-piper'; TrimV = $true },
+        @{ Name = 'speech recognition'; Repo = 'tboby/wyoming-onnx-asr'; Image = 'ghcr.io/tboby/wyoming-onnx-asr' },
         @{ Name = 'bgutil'; Repo = 'Brainicism/bgutil-ytdlp-pot-provider'; Image = 'brainicism/bgutil-ytdlp-pot-provider' }
     ) }
 )

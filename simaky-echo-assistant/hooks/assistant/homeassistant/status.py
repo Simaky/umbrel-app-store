@@ -3,7 +3,12 @@ import json
 import socket
 from pathlib import Path
 
-SERVICES = {"piper": ("piper", 10200), "music_assistant": ("music-assistant", 8095), "youtube_tokens": ("bgutil", 4416)}
+SERVICES = {
+    "piper": ("piper", 10200), "speech": ("speech", 10300), "music_assistant": ("music-assistant", 8095),
+    "youtube_tokens": ("bgutil", 4416),
+    # The Ollama app from the Umbrel App Store. Optional
+    "ollama": ("ollama_ollama_1", 11434),
+}
 
 
 def answers(address: tuple[str, int]) -> bool:

@@ -1,0 +1,192 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Entity Fallback",
+        "menu_options": {
+          "tts": "Text-to-speech chain",
+          "stt": "Speech-to-text chain",
+          "conversation": "Conversation chain"
+        },
+        "description": "What kind of entities is the chain made of?"
+      },
+      "tts": {
+        "title": "Text-to-speech chain",
+        "data": {
+          "name": "Name",
+          "engines": "Engines, in order of preference",
+          "timeout": "Timeout",
+          "cooldown": "Cooldown",
+          "per_engine": "Review each engine's settings"
+        },
+        "data_description": {
+          "engines": "The first one is the primary. The others are tried in order when it fails. Drag to reorder.",
+          "timeout": "Seconds an engine may stay silent once it has its input before the next one is tried.",
+          "cooldown": "Seconds a failed engine is skipped before it is tried again.",
+          "per_engine": "Continue to one form per engine to set its language, voice and timeout. When off, the settings each engine already has are kept."
+        }
+      },
+      "stt": {
+        "title": "Speech-to-text chain",
+        "data": {
+          "name": "Name",
+          "engines": "Engines, in order of preference",
+          "timeout": "Timeout",
+          "cooldown": "Cooldown",
+          "per_engine": "Review each engine's settings"
+        },
+        "data_description": {
+          "engines": "The first one is the primary. The others are tried in order when it fails. Drag to reorder.",
+          "timeout": "Seconds an engine may stay silent once it has its input before the next one is tried.",
+          "cooldown": "Seconds a failed engine is skipped before it is tried again.",
+          "per_engine": "Continue to one form per engine to set its language, voice and timeout. When off, the settings each engine already has are kept."
+        }
+      },
+      "conversation": {
+        "title": "Conversation chain",
+        "data": {
+          "name": "Name",
+          "engines": "Engines, in order of preference",
+          "timeout": "Timeout",
+          "cooldown": "Cooldown",
+          "per_engine": "Review each engine's settings"
+        },
+        "data_description": {
+          "engines": "The first one is the primary. The others are tried in order when it fails. Drag to reorder.",
+          "timeout": "Seconds an agent may take to show a first sign of life (the start of its answer, or all of it) before the next one is tried.",
+          "cooldown": "Seconds a failed engine is skipped before it is tried again.",
+          "per_engine": "Continue to one form per engine to set its language, voice and timeout. When off, the settings each engine already has are kept."
+        }
+      },
+      "engine": {
+        "title": "Engine {position} of {total}: {engine}",
+        "description": "Settings for `{entity_id}` in this chain. Leave a field empty to let the chain decide.",
+        "data": {
+          "language": "Language",
+          "voice": "Voice",
+          "timeout": "Timeout",
+          "other_options": "Other options",
+          "pass_on_empty": "Pass on an empty transcription"
+        },
+        "data_description": {
+          "language": "The language to ask this engine for. Empty: the requested language, or the closest one the engine supports. An engine that is off lists no languages; type the code.",
+          "voice": "The voice this engine speaks with. Empty: the engine's default. The list is for the language that was set when this form opened; any other voice id can be typed.",
+          "timeout": "Seconds this engine may stay silent. Empty: the chain's timeout.",
+          "other_options": "Other options to send to this engine, as YAML.",
+          "pass_on_empty": "Speech-to-text: when this engine hears nothing it knows, the next engine gets the same audio. Turn on for engines with a fixed set of sentences, such as speech-to-phrase. Not counted as a failure."
+        }
+      }
+    },
+    "error": {
+      "no_engines": "Pick at least one engine.",
+      "duplicate_engines": "An engine can only be in the chain once.",
+      "nested_fallback": "An Entity Fallback entity cannot be part of a chain.",
+      "invalid_options": "Options must be a mapping of option name to value."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Fallback chain",
+        "data": {
+          "engines": "Engines, in order of preference",
+          "timeout": "Timeout",
+          "cooldown": "Cooldown",
+          "per_engine": "Review each engine's settings"
+        },
+        "data_description": {
+          "engines": "The first one is the primary. The others are tried in order when it fails. Drag to reorder.",
+          "timeout": "Seconds an engine may stay silent once it has its input before the next one is tried.",
+          "cooldown": "Seconds a failed engine is skipped before it is tried again.",
+          "per_engine": "Continue to one form per engine to set its language, voice and timeout. When off, the settings each engine already has are kept."
+        }
+      },
+      "engine": {
+        "title": "Engine {position} of {total}: {engine}",
+        "description": "Settings for `{entity_id}` in this chain. Leave a field empty to let the chain decide.",
+        "data": {
+          "language": "Language",
+          "voice": "Voice",
+          "timeout": "Timeout",
+          "other_options": "Other options",
+          "pass_on_empty": "Pass on an empty transcription"
+        },
+        "data_description": {
+          "language": "The language to ask this engine for. Empty: the requested language, or the closest one the engine supports. An engine that is off lists no languages; type the code.",
+          "voice": "The voice this engine speaks with. Empty: the engine's default. The list is for the language that was set when this form opened; any other voice id can be typed.",
+          "timeout": "Seconds this engine may stay silent. Empty: the chain's timeout.",
+          "other_options": "Other options to send to this engine, as YAML.",
+          "pass_on_empty": "Speech-to-text: when this engine hears nothing it knows, the next engine gets the same audio. Turn on for engines with a fixed set of sentences, such as speech-to-phrase. Not counted as a failure."
+        }
+      }
+    },
+    "error": {
+      "no_engines": "Pick at least one engine.",
+      "duplicate_engines": "An engine can only be in the chain once.",
+      "nested_fallback": "An Entity Fallback entity cannot be part of a chain.",
+      "invalid_options": "Options must be a mapping of option name to value."
+    }
+  },
+  "issues": {
+    "missing_engines": {
+      "title": "{chain}: an engine no longer exists",
+      "description": "The chain {chain} contains entities that no longer exist: {engines}.\n\nThey are skipped on every request. Open the chain's settings and remove or replace them."
+    },
+    "tts_cache_unsupported": {
+      "title": "Fallback speech stays cached",
+      "description": "Entity Fallback could not remove audio spoken by a fallback engine from the text-to-speech cache. Failover still works, but a phrase spoken by a fallback keeps that voice while it stays cached, even after the primary is back.\n\nThis usually means Home Assistant {version} changed how the cache works. Check for an update of Entity Fallback, or report it."
+    }
+  },
+  "services": {
+    "speak": {
+      "name": "Speak",
+      "description": "Says a message on media players and fails if it was not delivered: if no audio was produced, or if a media player did not fetch it.",
+      "fields": {
+        "entity_id": {
+          "name": "Text-to-speech entity",
+          "description": "The engine that speaks. A chain or any other text-to-speech entity."
+        },
+        "media_player_entity_id": {
+          "name": "Media players",
+          "description": "The media players to speak on."
+        },
+        "message": {
+          "name": "Message",
+          "description": "The text to speak."
+        },
+        "language": {
+          "name": "Language",
+          "description": "The language to speak in. Empty for the engine's default."
+        },
+        "options": {
+          "name": "Options",
+          "description": "Options for the engine, such as a voice."
+        },
+        "cache": {
+          "name": "Cache",
+          "description": "Keep the audio, so that the same message is not made again."
+        },
+        "require": {
+          "name": "Required delivery",
+          "description": "Whether every media player must fetch the audio, or one is enough."
+        },
+        "fetch_timeout": {
+          "name": "Fetch timeout",
+          "description": "Seconds the media players get to fetch the audio."
+        },
+        "pre_announce": {
+          "name": "Pre-announcement chime",
+          "description": "Whether Music Assistant plays its chime before the message. Empty for Music Assistant's choice, which is no chime. Other media players ignore it."
+        }
+      }
+    }
+  },
+  "selector": {
+    "require": {
+      "options": {
+        "all": "Every media player",
+        "any": "At least one media player"
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-echo-assistant
 category: automation
 name: Echo Assistant
-version: "2026.12.4-patch.1"
+version: "2026.12.4-patch.2"
 tagline: A Ukrainian voice assistant with music, weather, news and timers
 icon: https://raw.githubusercontent.com/Simaky/umbrel-app-store/main/simaky-echo-assistant/icon.svg
 description: >-
@@ -11,8 +11,8 @@ description: >-
   Gemini, with your own free API key.
 
 
-  This app bundles everything: Home Assistant, Music Assistant, the Piper voice, the YouTube token helper that
-  Music Assistant needs, a dashboard and a daily backup.
+  This app bundles everything: Home Assistant, Music Assistant, the Piper voice, spare speech recognition, the YouTube token
+  helper that Music Assistant needs, a dashboard and a daily backup.
 
 
   How to set it up:
@@ -25,6 +25,9 @@ description: >-
   10200) and Google Gemini.
 
   4. Under Settings, Voice assistants, create an assistant in Ukrainian with Gemini and Piper.
+
+
+  5. Optional: a spare model and speech recognition for when Gemini's free limit runs out. See the README.
 
 
   The dashboard is called Асистент, in the Home Assistant sidebar.
@@ -51,9 +54,12 @@ description: >-
 
   This app is not affiliated with Amazon.
 releaseNotes: |-
-  The dashboard's player now shows what is playing.
+  The assistant can keep working when Gemini's free limit runs out. New in the app: speech recognition that runs on
+  your Umbrel, and switching to a spare model from the Ollama app. The README tells how to turn both on.
 
-  Home Assistant 2026.12.4 with Music Assistant 2.11.3, Piper 2.5.7 and bgutil 2.0.2.
+  The spare speech recognition uses about 1.5 GB of memory and downloads 630 MB on the first start.
+
+  The dashboard shows who answered last.
 developer: Simaky
 website: https://github.com/Simaky/umbrel-app-store
 dependencies: []
