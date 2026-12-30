@@ -92,6 +92,10 @@ The assistant searches with [SearXNG](https://docs.searxng.org), which is in the
 DuckDuckGo and Yahoo, and leaves out results in Russian. After updating from an older version, expose
 **Пошук в інтернеті** to your assistant in **Settings → Voice assistants → Expose**.
 
+Models like to answer from memory. If yours does, add this to its instructions: "What you remember is out of date. Before
+you answer about prices, release dates, opening hours or who holds a post, call web_search. If the answer is not in what
+you found, say so."
+
 If it stops finding things, the search engines may be refusing your address for a while. Try again later.
 
 </details>
