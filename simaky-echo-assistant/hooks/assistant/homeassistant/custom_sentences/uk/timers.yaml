@@ -1,0 +1,28 @@
+# Custom sentences win over the built-in ones, which only know timers of a voice device.
+# Remove this file once the Echo runs its own timers.
+language: uk
+intents:
+  CancelToolTimers:
+    data:
+      - sentences:
+          - "(скасуй|відміни|видали|зупини|вимкни) [усі|всі|мій|мої] (таймер|таймери)"
+  # The built-in "do it later" command fails on numbers said as words
+  MusicSleep:
+    data:
+      - sentences:
+          - "<stop_music> через {sleep_minutes} (хвилину|хвилини|хвилин)"
+      - sentences:
+          - "<stop_music> через (пів години|півгодини|пів годинки)"
+        slots:
+          sleep_minutes: 30
+      - sentences:
+          - "<stop_music> через [одну] (годину|годинку)"
+        slots:
+          sleep_minutes: 60
+lists:
+  sleep_minutes:
+    range:
+      from: 1
+      to: 180
+expansion_rules:
+  stop_music: "(вимкни|виключи|зупини) музику"

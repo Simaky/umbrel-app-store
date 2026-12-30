@@ -1,0 +1,32 @@
+# The app writes this file on every start. Your own changes are lost, the last ones are kept in configuration.yaml.old
+# Integrations with keys (Gemini, Music Assistant, Piper) are added in the UI and stored in data/.
+default_config:
+
+homeassistant:
+  packages: !include_dir_named echo/packages
+
+http:
+  # People who publish Home Assistant through a proxy on this Umbrel, such as Newt
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 172.16.0.0/12
+    - 10.21.0.0/16
+  ip_ban_enabled: true
+  login_attempts_threshold: 10
+
+lovelace:
+  dashboards:
+    echo-assistant:
+      mode: yaml
+      filename: echo/dashboard.yaml
+      title: Асистент
+      icon: mdi:account-voice
+      show_in_sidebar: true
+
+intent_script: !include echo/music_intents.yaml
+script music: !include echo/music_scripts.yaml
+
+# Written by the Home Assistant UI. The app creates them empty.
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml

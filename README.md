@@ -6,13 +6,15 @@
 [![Pterodactyl 2 Beta](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSimaky%2Fumbrel-app-store%2Fmain%2Fsimaky-pterodactyl-v2-beta%2Fumbrel-app.yml&query=%24.version&label=pterodactyl%202%20beta&color=orange)](simaky-pterodactyl-v2-beta)
 [![Newt](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSimaky%2Fumbrel-app-store%2Fmain%2Fsimaky-newt%2Fumbrel-app.yml&query=%24.version&label=newt&color=f36a21)](simaky-newt)
 [![Lampac](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSimaky%2Fumbrel-app-store%2Fmain%2Fsimaky-lampac%2Fumbrel-app.yml&query=%24.version&label=lampac&color=7b2ff7)](simaky-lampac)
+[![Echo Assistant](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSimaky%2Fumbrel-app-store%2Fmain%2Fsimaky-echo-assistant%2Fumbrel-app.yml&query=%24.version&label=echo%20assistant&color=38b6ff)](simaky-echo-assistant)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 A community app store for [umbrelOS](https://umbrel.com). It runs the
 [Pterodactyl](https://pterodactyl.io) game server panel on your Umbrel, and the
 [Newt](https://github.com/fosrl/newt) connector that shares your Umbrel's apps and game servers
 through your own [Pangolin](https://pangolin.net) server, and [Lampac](https://lampac.dev) for
-watching movies, series and anime on your TV, phone and in the browser.
+watching movies, series and anime on your TV, phone and in the browser. Echo Assistant is a voice
+assistant that speaks Ukrainian.
 
 The apps update themselves. A GitHub workflow checks for new releases every 3 hours, tests them
 and publishes the update to this store.
@@ -52,6 +54,17 @@ sources, including Rezka and Ukrainian sources from
 [lampac-ukraine](https://github.com/lampame/lampac-ukraine), and torrents. Torrents stream through
 TorrServer without downloading the whole file. TorrServer keeps its cache in RAM, so streaming doesn't
 wear out the SSD. See [Lampac setup](#lampac-setup).
+
+### Echo Assistant
+
+| App | Home Assistant | Music Assistant | Audio streams | Browser player |
+| --- | --- | --- | --- | --- |
+| [Echo Assistant](simaky-echo-assistant) | `8123` | `8095` | `8097` | `8927` |
+
+A voice assistant that speaks Ukrainian: music, weather, news, Wikipedia, exchange rates, timers, and Google
+Gemini for the rest. It bundles Home Assistant, Music Assistant, the Piper voice, a dashboard and a daily
+backup. It uses the usual ports of Home Assistant and Music Assistant, so remove those apps first. See
+[Echo Assistant setup](#echo-assistant-setup).
 
 ## Install
 
@@ -109,6 +122,28 @@ Lampac and Jackett have no login by default and are reachable from your home net
 their ports to the internet. To use Lampac outside your home, turn on its access control (`accsdb`)
 first.
 
+## Echo Assistant setup
+
+1. Open the app and create your Home Assistant account.
+2. Open Music Assistant at `http://umbrel.local:8095`, create an account and add your music service. For
+   YouTube Music, use `http://bgutil:4416` as the PO token server.
+3. In Home Assistant, open **Settings → Devices & services** and add:
+   - **Music Assistant**, at `http://music-assistant:8095`,
+   - **Wyoming Protocol**, host `piper`, port `10200`,
+   - **Google Gemini**, with a free key from [Google AI Studio](https://aistudio.google.com/apikey).
+4. Open **Settings → Voice assistants** and create an assistant in Ukrainian with Gemini and Piper. Expose the
+   scripts for music, weather, news and timers to it, so Gemini can use them.
+
+The **Асистент** dashboard in the sidebar shows the music, timers and weather, and whether everything works.
+
+**Backup.** Once a day the app saves your settings, logins and keys to **Downloads → echo-assistant-backups** and
+keeps the last 7 copies. They are not encrypted. The button on the dashboard makes a copy right away.
+
+**Restore.** Put a copy into the app's `data/restore` folder and restart the app. The data from before is kept in
+`data/before-restore`.
+
+The app writes `configuration.yaml` on every start, so your own changes to that file are lost.
+
 ## How it works
 
 ### Pterodactyl
@@ -157,6 +192,20 @@ root password (the app password), adds the Jackett API key to `init.conf`, and s
 512 MB RAM cache with disk cache off. Your later changes to `init.conf` and the TorrServer settings are
 kept.
 
+### Echo Assistant
+
+| Container | What it does |
+| --- | --- |
+| `homeassistant` | Home Assistant with the Ukrainian voice commands, Gemini's tools and the dashboard |
+| `music-assistant` | Music Assistant |
+| `piper` | Text to speech. Downloads the voice on the first start |
+| `bgutil` | YouTube tokens for Music Assistant |
+| `backup` | Daily backup, and the server's state for the dashboard |
+| `setup` | Runs once on every start, then exits. Restores a backup if there is one, and writes the configuration |
+
+The configuration is in `hooks/assistant`, because umbrelOS replaces only `docker-compose.yml`, templates and
+`hooks/` when it updates an app.
+
 ## Pterodactyl tips
 
 - **Use the panel by IP or Tailscale.** The node address is `umbrel.local`. If you open the panel
@@ -179,7 +228,9 @@ You can also start it by hand from the **Actions** tab. It runs
 
 1. Finds the newest release for each app: `pterodactyl/panel` and `pterodactyl/wings` for
    Pterodactyl, `fosrl/newt` for Newt, and `lampac-nextgen/lampac`, `YouROK/TorrServer` (MatriX
-   releases) and `linuxserver/docker-jackett` for Lampac.
+   releases) and `linuxserver/docker-jackett` for Lampac, and `home-assistant/core`,
+   `music-assistant/server`, `rhasspy/wyoming-piper` and `Brainicism/bgutil-ytdlp-pot-provider` for Echo
+   Assistant.
 2. Checks that the image is published for both amd64 and arm64. If it isn't yet, it tries again
    on the next run.
 3. Pins the image by its digest in `docker-compose.yml`.
@@ -187,7 +238,8 @@ You can also start it by hand from the **Actions** tab. It runs
 5. Starts the changed app in Docker with [`scripts/smoke-test.sh`](scripts/smoke-test.sh). For
    Pterodactyl it checks that the panel works and Wings connects to it. For Newt it checks that the
    setup page saves the details and Newt starts. For Lampac it checks that setup writes the configs,
-   TorrServer caches in RAM only and Lampac serves the Lampa plugin.
+   TorrServer caches in RAM only and Lampac serves the Lampa plugin. For Echo Assistant it checks the voice
+   commands, the dashboard's sensors, and that a backup can be restored.
 6. Commits and pushes the update to `main`.
 
 umbrelOS then offers the update on your Umbrel. When only Wings changes, or only TorrServer or
@@ -220,11 +272,15 @@ Repository layout:
 │   ├── setup.sh                   # Writes configs and the TorrServer RAM cache
 │   ├── init.conf.template         # First init.conf for Lampac
 │   └── repository.yaml            # Ukrainian modules (lampac-ukraine)
+├── simaky-echo-assistant/         # Echo Assistant app
+│   └── hooks/assistant/           # Home Assistant configuration, backup and setup scripts
 ├── scripts/
 │   ├── update-apps.ps1            # Release updater
 │   ├── smoke-test.sh              # Docker smoke test (Pterodactyl)
 │   ├── smoke-test-newt.sh         # Docker smoke test (Newt)
-│   └── smoke-test-lampac.sh       # Docker smoke test (Lampac)
+│   ├── smoke-test-lampac.sh       # Docker smoke test (Lampac)
+│   ├── smoke-test-echo-assistant.sh
+│   └── test_echo_*.py             # Voice commands, backup and restore
 └── .github/workflows/             # CI
 ```
 
@@ -241,6 +297,7 @@ Run the smoke test on Linux with Docker and `yq`:
 bash scripts/smoke-test.sh simaky-pterodactyl
 bash scripts/smoke-test.sh simaky-newt
 bash scripts/smoke-test.sh simaky-lampac
+bash scripts/smoke-test.sh simaky-echo-assistant
 ```
 
 Both Pterodactyl apps use the same `setup.sh`. If you change it, copy it to the other app. CI checks that the

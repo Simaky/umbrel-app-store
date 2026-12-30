@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#1b2a4a"/><stop offset="1" stop-color="#0a1020"/></linearGradient>
+    <radialGradient id="ball" cx=".38" cy=".28" r=".85"><stop stop-color="#7c8aa8"/><stop offset=".55" stop-color="#3d4a68"/><stop offset="1" stop-color="#1c2438"/></radialGradient>
+    <linearGradient id="ring"><stop stop-color="#0057b7"/><stop offset=".45" stop-color="#38b6ff"/><stop offset=".75" stop-color="#ffd700"/><stop offset="1" stop-color="#ffb300"/></linearGradient>
+    <filter id="glow" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <ellipse cx="256" cy="396" rx="136" ry="26" fill="none" stroke="url(#ring)" stroke-width="30" filter="url(#glow)"/>
+  <ellipse cx="256" cy="394" rx="122" ry="22" fill="none" stroke="url(#ring)" stroke-width="13"/>
+  <circle cx="256" cy="244" r="150" fill="url(#ball)"/>
+  <g stroke="#fff" stroke-width="20" stroke-linecap="round"><path d="M176 228v32M216 198v92M256 168v152M296 198v92M336 228v32"/></g>
+</svg>

@@ -1,0 +1,87 @@
+version: "3.7"
+
+# There is no app_proxy: Home Assistant has its own login, and its phone app can't pass the umbrelOS one.
+# hooks/assistant holds the assistant's configuration. umbrelOS replaces only docker-compose.yml, templates
+# and hooks/ when it updates an app, so files anywhere else would stay old.
+
+services:
+  # Runs on every start, then exits: restores a backup if there is one, and writes the configuration.
+  setup:
+    image: ghcr.io/home-assistant/home-assistant:2026.12.4@sha256:c3df3045f5b54ba0d889fe0f584284fb0c0feb249e2cfd93c1908e831d6cbfea
+    restart: "no"
+    network_mode: none
+    entrypoint: ["python3", "/assistant/setup.py"]
+    volumes:
+      - ${APP_DATA_DIR}/hooks/assistant:/assistant:ro
+      - ${APP_DATA_DIR}/data:/data
+
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.12.4@sha256:c3df3045f5b54ba0d889fe0f584284fb0c0feb249e2cfd93c1908e831d6cbfea
+    restart: on-failure
+    stop_grace_period: 1m
+    mem_limit: 1g
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      TZ: Europe/Kyiv
+    ports:
+      - "8123:8123"
+    volumes:
+      - ${APP_DATA_DIR}/data/homeassistant:/config
+      - ${APP_DATA_DIR}/hooks/assistant/homeassistant:/config/echo:ro
+      - ${APP_DATA_DIR}/hooks/assistant/homeassistant/custom_sentences:/config/custom_sentences:ro
+      - ${APP_DATA_DIR}/data/control:/control
+
+  # Text to speech, at piper:10200. The voice is downloaded on the first start.
+  piper:
+    image: rhasspy/wyoming-piper:2.5.7@sha256:c20e2b4db66e4deafab706bc9200243f6848e87d42e17aa9c7c22b7f8b9d7020
+    restart: on-failure
+    mem_limit: 1g
+    command: ["--voice", "uk_UA-mykyta-high"]
+    volumes:
+      - ${APP_DATA_DIR}/data/piper:/data
+
+  music-assistant:
+    image: ghcr.io/music-assistant/server:2.11.3@sha256:76c2bbd2aad8557a600a68861ab917f5cbe181daf041500a77a3e6481628744c
+    restart: on-failure
+    stop_grace_period: 1m
+    mem_limit: 1g
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      TZ: Europe/Kyiv
+    ports:
+      # Web interface, audio streams, and Sendspin (the player in the browser).
+      - "8095:8095"
+      - "8097:8097"
+      - "8927:8927"
+    volumes:
+      - ${APP_DATA_DIR}/data/music-assistant:/data
+
+  # YouTube tokens for Music Assistant, at http://bgutil:4416
+  bgutil:
+    image: brainicism/bgutil-ytdlp-pot-provider:2.0.2@sha256:d7d34108b76e52c7d3b575fe9e797e4bf41c1b2a08f80c5292eff6f851ce8472
+    restart: on-failure
+    mem_limit: 384m
+
+  # Daily backup into Downloads, so it survives removing the app. Also reports the server's state to the dashboard.
+  # The Home Assistant image is used because it is here already and has Python.
+  backup:
+    image: ghcr.io/home-assistant/home-assistant:2026.12.4@sha256:c3df3045f5b54ba0d889fe0f584284fb0c0feb249e2cfd93c1908e831d6cbfea
+    restart: on-failure
+    init: true
+    network_mode: none
+    mem_limit: 256m
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    entrypoint: ["python3", "/assistant/backup.py"]
+    environment:
+      TZ: Europe/Kyiv
+    volumes:
+      - ${APP_DATA_DIR}/hooks/assistant:/assistant:ro
+      - ${APP_DATA_DIR}/data:/src/data:ro
+      - ${APP_DATA_DIR}/data/control:/control
+      - ${UMBREL_ROOT}/data/storage/downloads/echo-assistant-backups:/backups

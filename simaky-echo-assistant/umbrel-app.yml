@@ -1,0 +1,66 @@
+manifestVersion: 1
+id: simaky-echo-assistant
+category: automation
+name: Echo Assistant
+version: "2026.12.4"
+tagline: A Ukrainian voice assistant with music, weather, news and timers
+icon: https://raw.githubusercontent.com/Simaky/umbrel-app-store/main/simaky-echo-assistant/icon.svg
+description: >-
+  A voice assistant that speaks Ukrainian and runs on your Umbrel. Ask it to play music, tell the weather and the
+  news, look something up in Wikipedia, give exchange rates or set a timer. Anything else is answered by Google
+  Gemini, with your own free API key.
+
+
+  This app bundles everything: Home Assistant, Music Assistant, the Piper voice, the YouTube token helper that
+  Music Assistant needs, a dashboard and a daily backup.
+
+
+  How to set it up:
+
+  1. Open the app and create your Home Assistant account.
+
+  2. Open Music Assistant on port 8095, create an account and add your music service.
+
+  3. In Home Assistant, under Settings, Devices & services, add Music Assistant, Wyoming Protocol (host piper, port
+  10200) and Google Gemini.
+
+  4. Under Settings, Voice assistants, create an assistant in Ukrainian with Gemini and Piper.
+
+
+  The dashboard is called Асистент, in the Home Assistant sidebar.
+
+
+  Ports used on your Umbrel:
+
+  - 8123: Home Assistant
+
+  - 8095: Music Assistant
+
+  - 8097: audio streams
+
+  - 8927: the player in the browser
+
+
+  ⚠️ These are the usual ports of Home Assistant and Music Assistant, so this app can't run next to the separate
+  Home Assistant and Music Assistant apps.
+
+
+  ⚠️ Backups are kept in Downloads, in the echo-assistant-backups folder. They hold your logins and keys, and are not
+  encrypted.
+
+
+  This app is not affiliated with Amazon.
+releaseNotes: |-
+  First version: Home Assistant 2026.12.4 with Music Assistant 2.11.3, Piper 2.5.7 and bgutil 2.0.2.
+developer: Simaky
+website: https://github.com/Simaky/umbrel-app-store
+dependencies: []
+repo: https://github.com/Simaky/umbrel-app-store
+support: https://github.com/Simaky/umbrel-app-store/issues
+port: 8123
+gallery: []
+path: /echo-assistant
+defaultUsername: ""
+defaultPassword: ""
+submitter: Simaky
+submission: https://github.com/Simaky/umbrel-app-store

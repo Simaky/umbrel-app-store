@@ -38,6 +38,13 @@ $ImageApps = @(
         # TorrServer also publishes "Silo" releases, a separate line.
         @{ Name = 'TorrServer'; Repo = 'YouROK/TorrServer'; Image = 'ghcr.io/yourok/torrserver'; Major = 'MatriX' },
         @{ Name = 'Jackett'; Repo = 'linuxserver/docker-jackett'; Image = 'linuxserver/jackett' }
+    ) },
+    @{ Dir = 'simaky-echo-assistant'; Images = @(
+        @{ Name = 'Home Assistant'; Repo = 'home-assistant/core'; Image = 'ghcr.io/home-assistant/home-assistant' },
+        @{ Name = 'Music Assistant'; Repo = 'music-assistant/server'; Image = 'ghcr.io/music-assistant/server' },
+        # Releases are tagged v2.5.7, the image 2.5.7.
+        @{ Name = 'Piper'; Repo = 'rhasspy/wyoming-piper'; Image = 'rhasspy/wyoming-piper'; TrimV = $true },
+        @{ Name = 'bgutil'; Repo = 'Brainicism/bgutil-ytdlp-pot-provider'; Image = 'brainicism/bgutil-ytdlp-pot-provider' }
     ) }
 )
 
@@ -231,8 +238,9 @@ foreach ($app in $ImageApps) {
         $image = $app.Images[$i]
         $release = Select-Release (Get-Releases $image.Repo) $image.Major $false
         if (-not $release) { throw "No releases found for $($image.Repo)" }
+        $tag = if ($image.TrimV) { $release.tag_name.TrimStart('v') } else { $release.tag_name }
         $current = Get-ImageTag $compose $image.Image
-        $changed = $current -ne $release.tag_name
+        $changed = $current -ne $tag
 
         if (-not ($changed -or $Pin)) {
             Write-Host "$($app.Dir): $($image.Name) up to date ($current)"
@@ -240,7 +248,7 @@ foreach ($app in $ImageApps) {
         }
 
         try {
-            $ref = Get-PinnedImage "$($image.Image):$($release.tag_name)"
+            $ref = Get-PinnedImage "$($image.Image):$tag"
         } catch {
             Write-Warning "$($app.Dir): skipping $($image.Name), $($_.Exception.Message)"
             continue

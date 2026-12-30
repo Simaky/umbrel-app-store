@@ -1,0 +1,98 @@
+# Music commands answered by Home Assistant itself, without a call to Gemini.
+# What each intent does is in ../../music_intents.yaml.
+language: uk
+
+lists:
+  music_track:
+    wildcard: true
+  music_artist:
+    wildcard: true
+  music_album:
+    wildcard: true
+  music_playlist:
+    wildcard: true
+  music_volume:
+    range:
+      from: 0
+      to: 100
+
+expansion_rules:
+  play: "(увімкни|ввімкни|включи|вмикай|постав|запусти|заграй|зіграй|грай) [мені]"
+  music: "(музику|пісню|трек|відтворення)"
+  percent: "[ ](%|відсоток|відсотки|відсотків)"
+
+intents:
+  MusicPlayTrack:
+    data:
+      - sentences:
+          # May end in "гурту <name>"; the action splits it, because two wildcards in a row match greedily
+          - "<play> (пісню|трек) {music_track}"
+  MusicPlayArtist:
+    data:
+      - sentences:
+          - "<play> [музику|пісні|щось] (гурт|гурту|групу|групи|виконавця|виконавицю|співака|співачку|співачки) {music_artist}"
+          - "<play> (музику|пісні) від {music_artist}"
+  MusicPlayAlbum:
+    data:
+      - sentences:
+          - "<play> альбом {music_album}"
+  MusicPlayPlaylist:
+    data:
+      - sentences:
+          - "<play> [мій] (плейлист|плейліст|список відтворення) {music_playlist}"
+  MusicPlayFavorites:
+    data:
+      - sentences:
+          - "<play> [мої] улюблені [пісні|треки]"
+          - "<play> [мою] улюблену музику"
+  MusicPlaySimilar:
+    data:
+      - sentences:
+          - "<play> (щось|що-небудь) (схоже|подібне)"
+  MusicPause:
+    data:
+      - sentences:
+          - "пауза"
+          - "[постав] на паузу [музику]"
+          - "(зупини|призупини|вимкни|виключи) <music>"
+  MusicResume:
+    data:
+      - sentences:
+          - "(продовжи|продовжуй|віднови) [<music>|грати]"
+          - "грай далі"
+          - "зніми з паузи"
+  MusicNext:
+    data:
+      - sentences:
+          - "(наступна|наступну) [пісня|пісню|композиція|композицію]"
+          - "[<play>] (наступний|наступну) (трек|пісню)"
+          - "(пропусти|перемкни) [цю] (пісню|трек)"
+  MusicPrevious:
+    data:
+      - sentences:
+          - "(попередня|попередню) [пісня|пісню|композиція|композицію]"
+          - "[<play>] (попередній|попередню) (трек|пісню)"
+  MusicVolumeUp:
+    data:
+      - sentences:
+          - "[зроби] [музику] (голосніше|гучніше)"
+          - "(додай|збільш) (гучність|гучності|звук|звуку)"
+  MusicVolumeDown:
+    data:
+      - sentences:
+          - "[зроби] [музику] тихіше"
+          - "(зменш|зменши) (гучність|звук)"
+  MusicVolumeSet:
+    data:
+      - sentences:
+          - "[постав|встанови|зроби] (гучність|звук) [на] {music_volume}[<percent>]"
+  MusicNowPlaying:
+    data:
+      - sentences:
+          - "що [це] [зараз] (грає|за пісня|за трек)"
+          - "що це за (пісня|трек|музика)"
+          - "(яка|який) [це] [зараз] (пісня|трек) [грає]"
+  MusicShuffle:
+    data:
+      - sentences:
+          - "(перемішай|перемішати) [<music>|пісні|треки|плейлист|чергу]"
