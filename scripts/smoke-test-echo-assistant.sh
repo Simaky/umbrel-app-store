@@ -53,7 +53,7 @@ has_backup() { sudo find "$backups" -name 'echo-*.tar.gz' -newer "$1" | grep -q 
 
 echo "Checking the voice commands, backup and restore scripts."
 image=$(yq '.services.homeassistant.image' "$compose_file")
-for test in test_echo_sentences test_echo_backup; do
+for test in test_echo_sentences test_echo_backup test_echo_fallback; do
   docker run --rm --entrypoint python3 -v "$root:/repo:ro" "$image" "/repo/scripts/$test.py"
 done
 

@@ -32,6 +32,13 @@ _LOGGER = logging.getLogger(__name__)
 # How long a timed-out agent gets to stop before the next one is started.
 _CANCEL_GRACE = 1.0
 
+# Changed for Echo Assistant, not in Entity Fallback 0.5.0: what the next agent is
+# told when the one before it failed after its tools had finished.
+_RESUME = (
+    "The tools for my previous request have already run, their results are above. "
+    "Do not call the same tools again. Answer my previous request from these results."
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -58,8 +65,10 @@ class _Failed(Exception):
     """An agent did not answer.
 
     `safe` says whether it failed before doing anything: only then may the
-    next agent be given the same request. `error` or `result` is what the
-    agent itself raised or returned, passed on when no agent is left.
+    next agent be given the same request. `resume` says that its tools finished
+    and only the answer is missing, which the next agent can give from their
+    results. `error` or `result` is what the agent itself raised or returned,
+    passed on when no agent is left.
     """
 
     def __init__(
@@ -67,12 +76,14 @@ class _Failed(Exception):
         reason: str,
         safe: bool,
         *,
+        resume: bool = False,
         error: Exception | None = None,
         result: ConversationResult | None = None,
     ) -> None:
         """Describe the failure."""
         super().__init__(reason)
         self.safe = safe
+        self.resume = resume
         self.error = error
         self.result = result
 
@@ -80,9 +91,10 @@ class _Failed(Exception):
 class FallbackConversation(ConversationEntity):
     """Answers with the first agent of the chain that can.
 
-    An agent is only replaced by the next one while it has done nothing: no
-    tool called and no text produced. After that a second agent would repeat
-    an action or talk over the first, so the failure is passed on instead.
+    An agent is replaced by the next one while it has done nothing: no tool
+    called and no text produced. If its tools have finished but it has not begun
+    to answer, the next one answers from their results. Otherwise a second agent
+    would repeat an action or talk over the first, so the failure is passed on.
 
     Languages, streaming and features are those of the primary, remembered
     across restarts like the other kinds.
@@ -179,14 +191,17 @@ class FallbackConversation(ConversationEntity):
         chain = self._chain
         last: _Failed | None = None
         errors: list[str] = []
+        request = user_input
         for engine in chain.candidates():
             try:
-                result = await self._async_try_engine(engine, user_input, chat_log)
+                result = await self._async_try_engine(engine, request, chat_log)
             except _Failed as err:
                 chain.record_failure(engine, describe(err))
                 errors.append(f"{engine.entity_id}: {describe(err)}")
                 last = err
-                if not err.safe:
+                if err.resume:
+                    request = replace(user_input, text=_RESUME)
+                elif not err.safe:
                     break
                 continue
             chain.record_success(engine)
@@ -213,11 +228,16 @@ class FallbackConversation(ConversationEntity):
         start = len(chat_log.content)
         alive = asyncio.Event()
         spoke = False
+        answering = False
         outer = chat_log.delta_listener
 
         def listener(log: ChatLog, delta: dict[str, Any]) -> None:
-            nonlocal spoke
+            nonlocal spoke, answering
             alive.set()
+            if delta.get("role") == "tool_result":
+                answering = False
+            elif delta.get("content"):
+                answering = True
             if (
                 delta.get("content")
                 or delta.get("tool_calls")
@@ -240,13 +260,35 @@ class FallbackConversation(ConversationEntity):
                     return False
             return True
 
+        def tools_finished() -> bool:
+            """Return True if every tool has a result and no answer has begun."""
+            added = chat_log.content[start:]
+            calls = {
+                call.id
+                for content in added
+                if isinstance(content, AssistantContent)
+                for call in content.tool_calls or ()
+            }
+            results = {
+                content.tool_call_id
+                for content in added
+                if isinstance(content, ToolResultContent)
+            }
+            return (
+                not answering
+                and bool(calls)
+                and calls <= results
+                and isinstance(added[-1], ToolResultContent)
+            )
+
         def failed(reason: str, *, stopped: bool = True, **what: Any) -> _Failed:
             # An agent that is still running could yet call a tool.
             safe = stopped and untouched()
             if safe:
                 # Leave no trace of the failed agent for the next one to read.
                 del chat_log.content[start:]
-            return _Failed(reason, safe, **what)
+            resume = stopped and not safe and tools_finished()
+            return _Failed(reason, safe, resume=resume, **what)
 
         entity.async_set_context(user_input.context)
         request = replace(
