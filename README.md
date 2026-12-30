@@ -26,7 +26,7 @@
 
 | | App | What it does | Version |
 | :-: | --- | --- | --- |
-| <img src="simaky-echo-assistant/icon.svg" width="48" alt=""> | **[Echo Assistant](#echo-assistant)** | A voice assistant that speaks Ukrainian: music, weather, news, timers and Google Gemini | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSimaky%2Fumbrel-app-store%2Fmain%2Fsimaky-echo-assistant%2Fumbrel-app.yml&query=%24.version&label=&color=38b6ff) |
+| <img src="simaky-echo-assistant/icon.svg" width="48" alt=""> | **[Echo Assistant](#echo-assistant)** | A voice assistant that speaks Ukrainian: music, weather, news, web search, timers and Google Gemini | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSimaky%2Fumbrel-app-store%2Fmain%2Fsimaky-echo-assistant%2Fumbrel-app.yml&query=%24.version&label=&color=38b6ff) |
 | <img src="https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png" width="48" alt=""> | **[Lampac](#lampac)** | Movies, series and anime from online sources and torrents, on your TV, phone and in the browser | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSimaky%2Fumbrel-app-store%2Fmain%2Fsimaky-lampac%2Fumbrel-app.yml&query=%24.version&label=&color=7b2ff7) |
 | <img src="https://raw.githubusercontent.com/pterodactyl/panel/v1.15.1/public/favicons/android-chrome-512x512.png" width="48" alt=""> | **[Pterodactyl](#pterodactyl)** | Create and manage game servers. Everything is set up for you | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSimaky%2Fumbrel-app-store%2Fmain%2Fsimaky-pterodactyl%2Fumbrel-app.yml&query=%24.version&label=&color=0e4688) |
 | <img src="https://raw.githubusercontent.com/pterodactyl/panel/v1.15.1/public/favicons/android-chrome-512x512.png" width="48" alt=""> | **[Pterodactyl 2 Beta](#pterodactyl)** | The open beta of Pterodactyl 2.0. Runs next to the stable app | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSimaky%2Fumbrel-app-store%2Fmain%2Fsimaky-pterodactyl-v2-beta%2Fumbrel-app.yml&query=%24.version&label=&color=orange) |
@@ -46,7 +46,7 @@ Home Assistant, Music Assistant, a Ukrainian voice, a dashboard and a daily back
    - **Wyoming Protocol**: host `voice`, port `10200`
    - **Google Gemini**: a free key from [Google AI Studio](https://aistudio.google.com/apikey)
 4. In **Settings → Voice assistants**, create a Ukrainian assistant with Gemini and Holos TTS. Expose the music,
-   weather, news and timer scripts to it.
+   weather, news, web search and timer scripts to it.
 
 The **Асистент** dashboard in the sidebar has your music, timers and weather, and shows if something is broken.
 
@@ -80,6 +80,19 @@ If a word gets the wrong stress, write `+` after the right vowel in your own tex
 
 Piper is the spare voice. To switch to it by itself, add **Wyoming Protocol** with host `piper`, port `10200`, then
 **Entity Fallback** for text-to-speech (Holos TTS, then piper), and choose that in your assistant.
+
+</details>
+
+<details>
+<summary><b>Search the internet</b></summary>
+
+<br>
+
+The assistant searches with [SearXNG](https://docs.searxng.org), which is in the app and needs no key. It asks
+DuckDuckGo and Yahoo, and leaves out results in Russian. After updating from an older version, expose
+**Пошук в інтернеті** to your assistant in **Settings → Voice assistants → Expose**.
+
+If it stops finding things, the search engines may be refusing your address for a while. Try again later.
 
 </details>
 

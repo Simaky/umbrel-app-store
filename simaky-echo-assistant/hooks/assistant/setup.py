@@ -4,6 +4,7 @@
 Restores the newest data/restore/*.tar.gz, if there is one, and writes the configuration.
 """
 import os
+import secrets
 import shutil
 import sys
 import tarfile
@@ -41,7 +42,7 @@ def restore(data: Path) -> None:
 
 def configure(data: Path, source: Path) -> None:
     config = data / "homeassistant"
-    for folder in (config, data / "music-assistant", data / "piper", data / "speech", data / "voice", data / "control"):
+    for folder in (config, data / "music-assistant", data / "piper", data / "speech", data / "voice", data / "searxng", data / "control"):
         folder.mkdir(parents=True, exist_ok=True)
     if hasattr(os, "chown"):  # not on Windows, where only the tests run
         os.chown(data / "voice", 1000, 1000)  # the only container that does not run as root
@@ -51,6 +52,9 @@ def configure(data: Path, source: Path) -> None:
     if target.exists() and target.read_bytes() != wanted:
         target.replace(config / "configuration.yaml.old")
     target.write_bytes(wanted)
+    # The key only signs links inside SearXNG, so every start can have a new one
+    settings = (source / "searxng/settings.yml").read_text(encoding="utf-8")
+    (data / "searxng/settings.yml").write_text(settings.replace("ultrasecretkey", secrets.token_hex(32)), encoding="utf-8")
 
 
 if __name__ == "__main__":

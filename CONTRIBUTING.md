@@ -57,6 +57,7 @@ changed. Start it by hand from the **Actions** tab to test them all.
 5. pushes to `main`, and umbrelOS offers the update.
 
 The version follows the main part of the app. When only another part changes, it gets a `-patch.N` suffix.
+SearXNG has no releases and publishes several versions a day, so it is updated only together with another part.
 
 To run it yourself, in PowerShell 5.1 or 7:
 
@@ -75,7 +76,7 @@ Every app has a `setup` container that runs on each start and exits, except Newt
 
 | App | Containers |
 | --- | --- |
-| Echo Assistant | `homeassistant`, `music-assistant`, `voice` (HolosTTS), `piper` (spare voice), `speech` (spare speech recognition), `bgutil` (YouTube tokens), `backup` (daily backup and server state) |
+| Echo Assistant | `homeassistant`, `music-assistant`, `voice` (HolosTTS), `piper` (spare voice), `speech` (spare speech recognition), `bgutil` (YouTube tokens), `searxng` (web search), `backup` (daily backup and server state) |
 | Lampac | `web` (Lampac with Lampa), `torrserver`, `jackett` |
 | Pterodactyl | `web` (panel), `db` (MariaDB), `redis`, `wings` (starts the game servers), and in 2.0 `migrate` (database migrations) |
 | Newt | `web` (setup page), `newt` (on the host network) |
@@ -86,4 +87,5 @@ Wings config. On later starts it changes nothing. Game files are in `app-data/<a
 **Lampac's `setup`** creates `init.conf`, writes the Lampac root password, adds the Jackett API key, and sets TorrServer
 to a 512 MB RAM cache. It keeps your later changes.
 
-**Echo Assistant's `setup`** restores a backup if there is one in `data/restore`, and writes `configuration.yaml`.
+**Echo Assistant's `setup`** restores a backup if there is one in `data/restore`, and writes `configuration.yaml` and
+SearXNG's settings with a new secret key.

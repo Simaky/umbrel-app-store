@@ -96,6 +96,19 @@ services:
     restart: on-failure
     mem_limit: 384m
 
+  # Web search for the assistant, at http://searxng:8080. Asks DuckDuckGo and Yahoo, without keys.
+  searxng:
+    image: searxng/searxng:2026.12.29-66aa12c6f@sha256:98cd9865379b7e9140baffe5f2f6682a707ace5360c1f8dc4b47ae94f3790fa8
+    restart: on-failure
+    mem_limit: 512m
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    volumes:
+      - ${APP_DATA_DIR}/data/searxng:/etc/searxng
+    tmpfs:
+      - /var/cache/searxng
+
   # Daily backup into Downloads, so it survives removing the app. Also reports the server's state to the dashboard.
   # The Home Assistant image is used because it is here already and has Python.
   backup:

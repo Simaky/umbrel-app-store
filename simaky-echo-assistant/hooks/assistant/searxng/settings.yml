@@ -1,0 +1,16 @@
+# setup.py copies this file to data/searxng on every start and puts a random key in it.
+use_default_settings:
+  engines:
+    # The ones that answer Ukrainian questions without a key. Checked on 2026-12-31: Google, Brave, Qwant and
+    # Startpage refuse, Bing returns unrelated pages.
+    keep_only: [duckduckgo, yahoo]
+
+search:
+  formats: [json]
+
+server:
+  secret_key: ultrasecretkey
+
+engines:
+  - name: yahoo
+    disabled: false

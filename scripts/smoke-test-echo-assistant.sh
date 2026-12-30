@@ -68,7 +68,7 @@ echo "Checking the dashboard's sensors."
 code=$(curl -fsS -H 'Content-Type: application/json' "$ha/api/onboarding/users" \
   --data "{\"client_id\":\"$ha/\",\"name\":\"Test\",\"username\":\"test\",\"password\":\"smoke-test-password\",\"language\":\"uk\"}" | jq -r .auth_code)
 token=$(curl -fsS "$ha/auth/token" --data "grant_type=authorization_code&code=$code&client_id=$ha/" | jq -r .access_token)
-for service in voice piper speech music_assistant youtube_tokens; do wait_for state_is "binary_sensor.echo_$service" on; done
+for service in voice piper speech music_assistant youtube_tokens search; do wait_for state_is "binary_sensor.echo_$service" on; done
 # Every echo_* entity the dashboard shows must exist
 for entity in $(grep -ohE '(binary_sensor|sensor|media_player)\.echo_[a-z_]+' "$APP_DATA_DIR/hooks/assistant/homeassistant/dashboard.yaml" | sort -u); do
   echo "$entity: $(state "$entity")"
@@ -78,6 +78,12 @@ for number in memory load disk_free; do state "sensor.echo_$number" | grep -qE '
 echo "Checking a voice command runs."
 api "$ha/api/conversation/process" --data '{"text":"Скасуй усі таймери","language":"uk","agent_id":"conversation.home_assistant"}' \
   | jq -e '.response.speech.plain.speech == "Активних таймерів немає"'
+
+echo "Checking the web search tool answers."
+# The search engines may refuse GitHub's addresses, so "nothing found" is fine too
+docker exec "${app}_homeassistant_1" curl -fsS 'http://searxng:8080/search?format=json&q=test' | jq -e '.results | type == "array"'
+api "$ha/api/services/script/web_search?return_response" --data '{"query":"як зварити борщ"}' \
+  | jq -e '.service_response | has("results") or has("error")'
 
 echo "Checking the switch to a spare agent."
 flow() { api "$ha/api/config/config_entries/flow$1" --data "$2"; }

@@ -15,12 +15,13 @@ import setup
 
 def fill(data: Path) -> sqlite3.Connection:
     ha = data / "homeassistant"
-    for folder in (ha / ".storage", ha / "tts", data / "piper", data / "voice/huggingface", data / "voice/voices", data / "music-assistant", data / "restore", data / "control"):
+    for folder in (ha / ".storage", ha / "tts", data / "piper", data / "voice/huggingface", data / "voice/voices", data / "music-assistant", data / "searxng", data / "restore", data / "control"):
         folder.mkdir(parents=True)
     (ha / ".storage/auth").write_text("secret")
     (ha / "tts/a.mp3").write_text("x")
     (ha / "home-assistant.log.1").write_text("x")
     (data / "piper/voice.onnx").write_text("x")
+    (data / "searxng/settings.yml").write_text("x")
     (data / "voice/huggingface/model.onnx").write_text("x")
     (data / "voice/voices/mine.pt").write_text("x")
     (data / "restore/old.tar.gz.restored").write_text("x")
@@ -63,6 +64,8 @@ def test_backup_and_restore(tmp: Path) -> None:
     assert (new / "before-restore/homeassistant/mine").read_text() == "before"
     assert (new / "piper/voice.onnx").exists()
     assert (new / "voice/voices/mine.pt").exists()
+    key = (new / "searxng/settings.yml").read_text(encoding="utf-8")
+    assert "secret_key: " in key and "ultrasecretkey" not in key
     restored = sqlite3.connect(new / "music-assistant/library.db")
     assert restored.execute("select n from t").fetchall() == [(42,)]
     restored.close()

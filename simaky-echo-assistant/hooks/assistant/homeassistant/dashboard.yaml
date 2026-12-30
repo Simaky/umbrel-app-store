@@ -113,6 +113,7 @@ views:
           - {type: tile, entity: binary_sensor.echo_ollama, icon: mdi:head-cog, color: green}
           - {type: tile, entity: binary_sensor.echo_music_assistant, icon: mdi:music-box, color: green}
           - {type: tile, entity: binary_sensor.echo_youtube_tokens, icon: mdi:key-variant, color: green}
+          - {type: tile, entity: binary_sensor.echo_search, icon: mdi:web, color: green}
           - type: tile
             entity: sensor.echo_answered_by
             grid_options: {columns: full}

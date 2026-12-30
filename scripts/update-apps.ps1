@@ -46,7 +46,9 @@ $ImageApps = @(
         @{ Name = 'HolosTTS'; Repo = 'ALERTua/ha-holos-tts'; Image = 'ghcr.io/alertua/ha-holos-tts'; TrimV = $true },
         @{ Name = 'Piper'; Repo = 'rhasspy/wyoming-piper'; Image = 'rhasspy/wyoming-piper'; TrimV = $true },
         @{ Name = 'speech recognition'; Repo = 'tboby/wyoming-onnx-asr'; Image = 'ghcr.io/tboby/wyoming-onnx-asr' },
-        @{ Name = 'bgutil'; Repo = 'Brainicism/bgutil-ytdlp-pot-provider'; Image = 'brainicism/bgutil-ytdlp-pot-provider' }
+        @{ Name = 'bgutil'; Repo = 'Brainicism/bgutil-ytdlp-pot-provider'; Image = 'brainicism/bgutil-ytdlp-pot-provider' },
+        # Publishes several versions a day and no releases, so it only moves when another part does. Keep it last.
+        @{ Name = 'SearXNG'; Repo = 'searxng/searxng'; Image = 'searxng/searxng'; Rolling = $true }
     ) }
 )
 
@@ -70,6 +72,15 @@ function Select-Release($Releases, [string]$Major, [bool]$Prerelease) {
     $pattern = if ($Major) { "^v?$([regex]::Escape($Major))\." } else { '^v?\d' }
     return $Releases | Where-Object { $_.tag_name -match $pattern -and ($Prerelease -or -not $_.prerelease) } |
         Select-Object -First 1
+}
+
+function Get-RollingRelease([string]$Image, [string]$Repo) {
+    # Tags look like 2026.12.29-66aa12c6f, with the commit at the end.
+    $uri = "https://hub.docker.com/v2/repositories/$Image/tags?page_size=25&ordering=last_updated"
+    $tag = (Invoke-RestMethod -Uri $uri).results | Where-Object { $_.name -match '^\d{4}\.\d+\.\d+-[0-9a-f]+$' } |
+        Select-Object -First 1
+    if (-not $tag) { return $null }
+    return @{ tag_name = $tag.name; body = ''; html_url = "https://github.com/$Repo/commits/$($tag.name.Split('-')[1])" }
 }
 
 function Get-RegistryInfo([string]$Image) {
@@ -238,7 +249,9 @@ foreach ($app in $ImageApps) {
     $notes = @()
     for ($i = 0; $i -lt $app.Images.Count; $i++) {
         $image = $app.Images[$i]
-        $release = Select-Release (Get-Releases $image.Repo) $image.Major $false
+        if ($image.Rolling -and -not ($updated.Count -or $Pin)) { continue }
+        $release = if ($image.Rolling) { Get-RollingRelease $image.Image $image.Repo }
+            else { Select-Release (Get-Releases $image.Repo) $image.Major $false }
         if (-not $release) { throw "No releases found for $($image.Repo)" }
         $tag = if ($image.TrimV) { $release.tag_name.TrimStart('v') } else { $release.tag_name }
         $current = Get-ImageTag $compose $image.Image
