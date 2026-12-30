@@ -53,6 +53,12 @@ template:
         state: >-
           {{ {'ok': 'Працює', 'expired': 'Потрібні нові cookie', 'blocked': 'YouTube не віддає звук'}.get(state_attr('sensor.echo_server_status', 'youtube'), 'Невідомо') }}
 
+      # Only wakes up media_player.echo_player: see there
+      - name: Echo player updated
+        unique_id: echo_player_updated
+        default_entity_id: sensor.echo_player_updated
+        state: "{% set p = states[state_attr('media_player.echo_player', 'active_child') or 'media_player.none'] %}{{ p.last_updated if p else 'none' }}"
+
   - binary_sensor:
       - name: Голос (Piper)
         unique_id: echo_piper
@@ -93,6 +99,9 @@ media_player:
     # This name makes the entity id, media_player.echo_player
     name: Echo player
     unique_id: echo_player
+    # Without this it would refresh only when another player becomes active, not when a song starts or stops
+    attributes:
+      updated: sensor.echo_player_updated
     active_child_template: "{% set p = integration_entities('music_assistant') | select('match', 'media_player') | reject('is_state', 'unavailable') | sort | list %}{{ (p | select('is_state', 'playing') | list + p | select('is_state', 'paused') | list + p + ['media_player.none']) | first }}"
 
 shell_command:

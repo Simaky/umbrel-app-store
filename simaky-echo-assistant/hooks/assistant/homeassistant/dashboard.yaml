@@ -36,27 +36,21 @@ views:
             features: [{type: media-player-volume-slider}]
             features_position: inline
             grid_options: {columns: full}
-          - &command
-            type: button
+          - type: button
             name: Улюблене
             icon: mdi:heart
-            grid_options: {columns: 4, rows: 2}
-            tap_action: &say
-              action: perform-action
-              perform_action: script.say_to_assistant
-              data: {text: Увімкни улюблену музику}
-          - <<: *command
+            grid_options: &third {columns: 4, rows: 2}
+            tap_action: {action: perform-action, perform_action: script.say_to_assistant, data: {text: Увімкни улюблену музику}}
+          - type: button
             name: Щось схоже
             icon: mdi:radio-tower
-            tap_action:
-              <<: *say
-              data: {text: Увімкни щось схоже}
-          - <<: *command
+            grid_options: *third
+            tap_action: {action: perform-action, perform_action: script.say_to_assistant, data: {text: Увімкни щось схоже}}
+          - type: button
             name: Перемішати
             icon: mdi:shuffle-variant
-            tap_action:
-              <<: *say
-              data: {text: Перемішай}
+            grid_options: *third
+            tap_action: {action: perform-action, perform_action: script.say_to_assistant, data: {text: Перемішай}}
       - type: grid
         cards:
           - type: heading
@@ -71,33 +65,26 @@ views:
             heading: Таймери
             icon: mdi:timer-outline
             badges: [{type: entity, entity: sensor.echo_timers}]
-          - &timer
-            type: button
+          - type: button
             name: 5 хв
             icon: mdi:timer-plus-outline
-            grid_options: {columns: 3, rows: 2}
-            tap_action:
-              action: perform-action
-              perform_action: script.start_timer
-              data: {seconds: 300}
-          - <<: *timer
+            grid_options: &quarter {columns: 3, rows: 2}
+            tap_action: {action: perform-action, perform_action: script.start_timer, data: {seconds: 300}}
+          - type: button
             name: 15 хв
-            tap_action:
-              action: perform-action
-              perform_action: script.start_timer
-              data: {seconds: 900}
-          - <<: *timer
+            icon: mdi:timer-plus-outline
+            grid_options: *quarter
+            tap_action: {action: perform-action, perform_action: script.start_timer, data: {seconds: 900}}
+          - type: button
             name: 30 хв
-            tap_action:
-              action: perform-action
-              perform_action: script.start_timer
-              data: {seconds: 1800}
-          - <<: *timer
+            icon: mdi:timer-plus-outline
+            grid_options: *quarter
+            tap_action: {action: perform-action, perform_action: script.start_timer, data: {seconds: 1800}}
+          - type: button
             name: Скасувати
             icon: mdi:timer-off-outline
-            tap_action:
-              action: perform-action
-              perform_action: script.cancel_timers
+            grid_options: *quarter
+            tap_action: {action: perform-action, perform_action: script.cancel_timers}
       - type: grid
         cards:
           - type: heading

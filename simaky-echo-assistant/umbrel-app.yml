@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-echo-assistant
 category: automation
 name: Echo Assistant
-version: "2026.12.4"
+version: "2026.12.4-patch.1"
 tagline: A Ukrainian voice assistant with music, weather, news and timers
 icon: https://raw.githubusercontent.com/Simaky/umbrel-app-store/main/simaky-echo-assistant/icon.svg
 description: >-
@@ -51,7 +51,9 @@ description: >-
 
   This app is not affiliated with Amazon.
 releaseNotes: |-
-  First version: Home Assistant 2026.12.4 with Music Assistant 2.11.3, Piper 2.5.7 and bgutil 2.0.2.
+  The dashboard's player now shows what is playing.
+
+  Home Assistant 2026.12.4 with Music Assistant 2.11.3, Piper 2.5.7 and bgutil 2.0.2.
 developer: Simaky
 website: https://github.com/Simaky/umbrel-app-store
 dependencies: []
