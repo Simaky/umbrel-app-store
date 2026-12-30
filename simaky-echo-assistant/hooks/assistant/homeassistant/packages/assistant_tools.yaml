@@ -112,7 +112,8 @@ script:
           result: >-
             {% set rows = nbu.content if nbu.content is not string else nbu.content | from_json %}
             {% set r = rows | selectattr('cc', 'eq', currency | upper) | list %}
-            {{ {'currency': r[0].cc, 'hryvnias': r[0].rate, 'date': r[0].exchangedate} if r else {'error': 'unknown currency'} }}
+            {% set kopiykas = (r[0].rate * 100) | round | int if r else 0 %}
+            {{ {'currency': r[0].cc, 'hryvnias': kopiykas // 100, 'kopiykas': kopiykas % 100, 'date': r[0].exchangedate} if r else {'error': 'unknown currency'} }}
       - stop: Done
         response_variable: result
 
