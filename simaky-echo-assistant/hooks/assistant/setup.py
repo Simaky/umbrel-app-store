@@ -3,6 +3,7 @@
 
 Restores the newest data/restore/*.tar.gz, if there is one, and writes the configuration.
 """
+import os
 import shutil
 import sys
 import tarfile
@@ -38,8 +39,10 @@ def restore(data: Path) -> None:
 
 def configure(data: Path, source: Path) -> None:
     config = data / "homeassistant"
-    for folder in (config, data / "music-assistant", data / "piper", data / "speech", data / "control"):
+    for folder in (config, data / "music-assistant", data / "piper", data / "speech", data / "voice", data / "control"):
         folder.mkdir(parents=True, exist_ok=True)
+    if hasattr(os, "chown"):  # not on Windows, where only the tests run
+        os.chown(data / "voice", 1000, 1000)  # the only container that does not run as root
     for name in ("automations", "scripts", "scenes"):
         (config / f"{name}.yaml").touch()
     target, wanted = config / "configuration.yaml", (source / "homeassistant/configuration.yaml").read_bytes()

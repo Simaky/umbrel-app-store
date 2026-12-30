@@ -15,12 +15,13 @@ import setup
 
 def fill(data: Path) -> sqlite3.Connection:
     ha = data / "homeassistant"
-    for folder in (ha / ".storage", ha / "tts", data / "piper", data / "music-assistant", data / "restore", data / "control"):
+    for folder in (ha / ".storage", ha / "tts", data / "piper", data / "voice", data / "music-assistant", data / "restore", data / "control"):
         folder.mkdir(parents=True)
     (ha / ".storage/auth").write_text("secret")
     (ha / "tts/a.mp3").write_text("x")
     (ha / "home-assistant.log.1").write_text("x")
     (data / "piper/voice.onnx").write_text("x")
+    (data / "voice/model.onnx").write_text("x")
     (data / "restore/old.tar.gz.restored").write_text("x")
     # A database in use, with rows that are only in its -wal file
     db = sqlite3.connect(data / "music-assistant/library.db")

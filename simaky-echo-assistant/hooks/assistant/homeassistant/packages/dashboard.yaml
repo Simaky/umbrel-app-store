@@ -8,7 +8,7 @@ command_line:
       scan_interval: 30
       command_timeout: 15
       value_template: "{{ 'ok' if value_json.memory_percent is defined else 'unknown' }}"
-      json_attributes: [memory_percent, load_percent, disk_free_gb, backup_time, youtube, piper, speech, music_assistant, youtube_tokens, ollama]
+      json_attributes: [memory_percent, load_percent, disk_free_gb, backup_time, youtube, voice, piper, speech, music_assistant, youtube_tokens, ollama]
 
 template:
   - sensor:
@@ -76,7 +76,13 @@ template:
         state: "{% set p = states[state_attr('media_player.echo_player', 'active_child') or 'media_player.none'] %}{{ p.last_updated if p else 'none' }}"
 
   - binary_sensor:
-      - name: Голос (Piper)
+      - name: Голос (HolosTTS)
+        unique_id: echo_voice
+        default_entity_id: binary_sensor.echo_voice
+        device_class: connectivity
+        availability: "{{ state_attr('sensor.echo_server_status', 'voice') is not none }}"
+        state: "{{ state_attr('sensor.echo_server_status', 'voice') }}"
+      - name: Запасний голос (Piper)
         unique_id: echo_piper
         default_entity_id: binary_sensor.echo_piper
         device_class: connectivity
@@ -118,7 +124,7 @@ template:
         device_class: problem
         state: >-
           {{ state_attr('sensor.echo_server_status', 'youtube') in ['expired', 'blocked']
-             or ['binary_sensor.echo_piper', 'binary_sensor.echo_speech', 'binary_sensor.echo_music_assistant', 'binary_sensor.echo_youtube_tokens', 'binary_sensor.echo_gemini'] | select('is_state', 'off') | list | count > 0
+             or ['binary_sensor.echo_voice', 'binary_sensor.echo_piper', 'binary_sensor.echo_speech', 'binary_sensor.echo_music_assistant', 'binary_sensor.echo_youtube_tokens', 'binary_sensor.echo_gemini'] | select('is_state', 'off') | list | count > 0
              or as_timestamp(now()) - (state_attr('sensor.echo_server_status', 'backup_time') | float(0)) > 26 * 3600 }}
 
 # The player that the voice commands would use

@@ -75,7 +75,7 @@ Every app has a `setup` container that runs on each start and exits, except Newt
 
 | App | Containers |
 | --- | --- |
-| Echo Assistant | `homeassistant`, `music-assistant`, `piper` (voice), `speech` (spare speech recognition), `bgutil` (YouTube tokens), `backup` (daily backup and server state) |
+| Echo Assistant | `homeassistant`, `music-assistant`, `voice` (HolosTTS), `piper` (spare voice), `speech` (spare speech recognition), `bgutil` (YouTube tokens), `backup` (daily backup and server state) |
 | Lampac | `web` (Lampac with Lampa), `torrserver`, `jackett` |
 | Pterodactyl | `web` (panel), `db` (MariaDB), `redis`, `wings` (starts the game servers), and in 2.0 `migrate` (database migrations) |
 | Newt | `web` (setup page), `newt` (on the host network) |

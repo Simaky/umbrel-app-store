@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-echo-assistant
 category: automation
 name: Echo Assistant
-version: "2026.12.4-patch.3"
+version: "2026.12.4-patch.4"
 tagline: A Ukrainian voice assistant with music, weather, news and timers
 icon: https://raw.githubusercontent.com/Simaky/umbrel-app-store/main/simaky-echo-assistant/icon.svg
 description: >-
@@ -11,7 +11,7 @@ description: >-
   Gemini, with your own free API key.
 
 
-  This app bundles everything: Home Assistant, Music Assistant, the Piper voice, spare speech recognition, the YouTube token
+  This app bundles everything: Home Assistant, Music Assistant, a Ukrainian voice, spare speech recognition, the YouTube token
   helper that Music Assistant needs, a dashboard and a daily backup.
 
 
@@ -21,10 +21,10 @@ description: >-
 
   2. Open Music Assistant on port 8095, create an account and add your music service.
 
-  3. In Home Assistant, under Settings, Devices & services, add Music Assistant, Wyoming Protocol (host piper, port
+  3. In Home Assistant, under Settings, Devices & services, add Music Assistant, Wyoming Protocol (host voice, port
   10200) and Google Gemini.
 
-  4. Under Settings, Voice assistants, create an assistant in Ukrainian with Gemini and Piper.
+  4. Under Settings, Voice assistants, create an assistant in Ukrainian with Gemini and Holos TTS.
 
 
   5. Optional: a spare model and speech recognition for when Gemini's free limit runs out. See the README.
@@ -54,9 +54,11 @@ description: >-
 
   This app is not affiliated with Amazon.
 releaseNotes: |-
-  Fixed: Wikipedia returned nothing.
+  A much better voice: HolosTTS puts Ukrainian stress in the right place and reads numbers and dates as words.
 
-  The README has new advice on spare models and on what to do when Gemini stays silent.
+  To use it, add Wyoming Protocol with host voice and port 10200, then choose Holos TTS in Settings, Voice assistants.
+
+  It downloads 0.95 GB on the first start and uses up to 2 GB of memory. Piper stays as the spare voice.
 developer: Simaky
 website: https://github.com/Simaky/umbrel-app-store
 dependencies: []

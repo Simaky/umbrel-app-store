@@ -36,7 +36,24 @@ services:
       - ${APP_DATA_DIR}/hooks/assistant/homeassistant/custom_components/entity_fallback:/config/custom_components/entity_fallback:ro
       - ${APP_DATA_DIR}/data/control:/control
 
-  # Text to speech, at piper:10200. The voice is downloaded on the first start.
+  # Text to speech, at voice:10200. Knows Ukrainian stress and reads numbers as words. The models (0.95 GB) are
+  # downloaded on the first start.
+  voice:
+    image: ghcr.io/alertua/ha-holos-tts:2.5.0@sha256:33d79ab2df23bae95266a0b481f8e584e1f51fdcbc0a5fa92b0fae7fb773a2e4
+    user: "1000:1000"
+    restart: on-failure
+    mem_limit: 3g
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      DEFAULT_VOICE: Чоловічий баритон · зрілий · теплий
+      # Only the CC0 voices: the people behind the model's own 27 voices did not agree to them
+      VOICES_PATRIOTYK: "0"
+    volumes:
+      - ${APP_DATA_DIR}/data/voice:/data
+
+  # Spare text to speech, at piper:10200. The voice is downloaded on the first start.
   piper:
     image: rhasspy/wyoming-piper:2.5.7@sha256:c20e2b4db66e4deafab706bc9200243f6848e87d42e17aa9c7c22b7f8b9d7020
     restart: on-failure

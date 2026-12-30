@@ -68,7 +68,7 @@ echo "Checking the dashboard's sensors."
 code=$(curl -fsS -H 'Content-Type: application/json' "$ha/api/onboarding/users" \
   --data "{\"client_id\":\"$ha/\",\"name\":\"Test\",\"username\":\"test\",\"password\":\"smoke-test-password\",\"language\":\"uk\"}" | jq -r .auth_code)
 token=$(curl -fsS "$ha/auth/token" --data "grant_type=authorization_code&code=$code&client_id=$ha/" | jq -r .access_token)
-for service in piper speech music_assistant youtube_tokens; do wait_for state_is "binary_sensor.echo_$service" on; done
+for service in voice piper speech music_assistant youtube_tokens; do wait_for state_is "binary_sensor.echo_$service" on; done
 # Every echo_* entity the dashboard shows must exist
 for entity in $(grep -ohE '(binary_sensor|sensor|media_player)\.echo_[a-z_]+' "$APP_DATA_DIR/hooks/assistant/homeassistant/dashboard.yaml" | sort -u); do
   echo "$entity: $(state "$entity")"

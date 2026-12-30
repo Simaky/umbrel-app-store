@@ -107,7 +107,8 @@ views:
             heading: Сервіси
             icon: mdi:server
           - {type: tile, entity: binary_sensor.echo_gemini, icon: mdi:creation, color: green}
-          - {type: tile, entity: binary_sensor.echo_piper, icon: mdi:account-voice, color: green}
+          - {type: tile, entity: binary_sensor.echo_voice, icon: mdi:account-voice, color: green}
+          - {type: tile, entity: binary_sensor.echo_piper, icon: mdi:account-voice-off, color: green}
           - {type: tile, entity: binary_sensor.echo_speech, icon: mdi:ear-hearing, color: green}
           - {type: tile, entity: binary_sensor.echo_ollama, icon: mdi:head-cog, color: green}
           - {type: tile, entity: binary_sensor.echo_music_assistant, icon: mdi:music-box, color: green}

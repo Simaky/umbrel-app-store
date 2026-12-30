@@ -176,15 +176,15 @@ script:
             target:
               entity_id: "{{ player }}"
         else:
+          - variables:
+              holos: "{{ states.tts.holos_tts is not none and is_state('binary_sensor.echo_voice', 'on') }}"
           - action: tts.speak
             target:
-              entity_id: tts.piper
+              entity_id: "{{ 'tts.holos_tts' if holos else 'tts.piper' }}"
             data:
               media_player_entity_id: "{{ player }}"
               message: "{{ message }}"
-              language: uk_UA
-              options:
-                voice: uk_UA-mykyta-high
+              language: "{{ 'uk' if holos else 'uk_UA' }}"
 
 intent_script:
   CancelToolTimers:

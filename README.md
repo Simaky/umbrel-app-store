@@ -43,9 +43,9 @@ Home Assistant, Music Assistant, a Ukrainian voice, a dashboard and a daily back
    For YouTube Music, the PO token server is `http://bgutil:4416`.
 3. In Home Assistant, go to **Settings → Devices & services** and add:
    - **Music Assistant**: `http://music-assistant:8095`
-   - **Wyoming Protocol**: host `piper`, port `10200`
+   - **Wyoming Protocol**: host `voice`, port `10200`
    - **Google Gemini**: a free key from [Google AI Studio](https://aistudio.google.com/apikey)
-4. In **Settings → Voice assistants**, create a Ukrainian assistant with Gemini and Piper. Expose the music,
+4. In **Settings → Voice assistants**, create a Ukrainian assistant with Gemini and Holos TTS. Expose the music,
    weather, news and timer scripts to it.
 
 The **Асистент** dashboard in the sidebar has your music, timers and weather, and shows if something is broken.
@@ -61,6 +61,22 @@ The **Асистент** dashboard in the sidebar has your music, timers and wea
 Take the cookie from a private window in **Firefox** or **Safari**, not Chrome. People report that cookies copied
 from Chrome [stop working within hours](https://github.com/music-assistant/support/issues/7565). Close the window
 right after copying, without signing out.
+
+</details>
+
+<details>
+<summary><b>Choose another voice</b></summary>
+
+<br>
+
+[HolosTTS](https://huggingface.co/patriotyk/HolosTTS) knows Ukrainian stress and has 29 free voices. Listen to them on
+[their page](https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0), then pick one in
+**Settings → Voice assistants**. It uses up to 2 GB of memory.
+
+If a word gets the wrong stress, write `+` after the right vowel in your own texts: `за+мок`.
+
+Piper is the spare voice. To switch to it by itself, add **Wyoming Protocol** with host `piper`, port `10200`, then
+**Entity Fallback** for text-to-speech (Holos TTS, then piper), and choose that in your assistant.
 
 </details>
 
