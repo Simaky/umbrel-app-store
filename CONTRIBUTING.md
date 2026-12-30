@@ -25,6 +25,7 @@ simaky-pterodactyl-v2-beta/    Same layout
 scripts/
   update-apps.ps1              Finds new releases
   smoke-test*.sh               Start an app in Docker and check it
+  changed-apps.sh              Which apps CI has to test
   test_echo_*.py               Voice commands, backup and restore
 ```
 
@@ -42,7 +43,8 @@ On Linux, with Docker, `yq`, `jq` and passwordless `sudo`:
 bash scripts/smoke-test.sh simaky-lampac
 ```
 
-[Test apps](.github/workflows/test-apps.yml) does the same for every app on each push and pull request.
+[Test apps](.github/workflows/test-apps.yml) does the same on each push and pull request, but only for the apps that
+changed. Start it by hand from the **Actions** tab to test them all.
 
 ## Automatic updates
 
