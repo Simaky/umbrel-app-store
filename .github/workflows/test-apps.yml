@@ -3,27 +3,50 @@ name: Test apps
 on:
   push:
     branches: [main]
+    paths: &paths
+      - simaky-*/**
+      - scripts/**
+      - .github/workflows/test-apps.yml
   pull_request:
+    paths: *paths
+  # By hand it tests every app.
   workflow_dispatch:
+
+# A new push makes the run before it pointless.
+concurrency:
+  group: test-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   smoke-test:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [simaky-pterodactyl, simaky-pterodactyl-v2-beta, simaky-newt, simaky-lampac, simaky-echo-assistant]
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with:
+          # changed-apps.sh compares with the commit before the change
+          fetch-depth: 0
 
       - name: Lint shell scripts
         run: |
-          find ${{ matrix.app }} \( -name '*.sh' -o -name '*.cgi' \) -exec shellcheck --severity=warning --shell=sh {} +
+          find simaky-* \( -name '*.sh' -o -name '*.cgi' \) -exec shellcheck --severity=warning --shell=sh {} +
           shellcheck --severity=warning scripts/*.sh
 
       - name: Check setup scripts are identical
-        if: startsWith(matrix.app, 'simaky-pterodactyl')
         run: cmp simaky-pterodactyl/setup.sh simaky-pterodactyl-v2-beta/setup.sh
 
-      - name: Boot the app and run its smoke test
-        run: bash scripts/smoke-test.sh ${{ matrix.app }}
+      # One job for all apps: usually only one changed, and each job needs its own machine.
+      - name: Boot the changed apps and run their smoke tests
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          apps=$(bash scripts/changed-apps.sh "$BASE")
+          echo "Testing:" ${apps:-nothing}
+          failed=""
+          for app in $apps; do
+            bash scripts/smoke-test.sh "$app" || failed="$failed $app"
+          done
+          if [ -n "$failed" ]; then echo "Failed:$failed"; exit 1; fi
