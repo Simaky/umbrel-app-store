@@ -19,9 +19,9 @@ from pathlib import Path
 
 KEEP = 7
 DAY = 24 * 3600
-# Rebuilt by the services themselves. piper/, speech/ and voice/ are only downloads.
+# Rebuilt by the services themselves. piper/, speech/ and most of voice/ are only downloads.
 SKIP_DIRS = {
-    "data/piper", "data/speech", "data/voice", "data/control", "data/restore", "data/before-restore",
+    "data/piper", "data/speech", "data/voice/cache", "data/voice/huggingface", "data/voice/stanza", "data/control", "data/restore", "data/before-restore",
     "data/homeassistant/tts", "data/homeassistant/echo", "data/homeassistant/custom_sentences",
     "data/homeassistant/custom_components/entity_fallback",
 }

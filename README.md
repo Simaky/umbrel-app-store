@@ -73,6 +73,9 @@ right after copying, without signing out.
 [their page](https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0), then pick one in
 **Settings → Voice assistants**. It uses up to 2 GB of memory.
 
+To use a voice of your own, clone it in the [HolosTTS demo](https://huggingface.co/spaces/patriotyk/HolosTTS), put the
+`.pt` file into the app's `data/voice/voices` folder and restart the app. The file name becomes the voice's name.
+
 If a word gets the wrong stress, write `+` after the right vowel in your own texts: `за+мок`.
 
 Piper is the spare voice. To switch to it by itself, add **Wyoming Protocol** with host `piper`, port `10200`, then

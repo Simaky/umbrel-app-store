@@ -15,13 +15,14 @@ import setup
 
 def fill(data: Path) -> sqlite3.Connection:
     ha = data / "homeassistant"
-    for folder in (ha / ".storage", ha / "tts", data / "piper", data / "voice", data / "music-assistant", data / "restore", data / "control"):
+    for folder in (ha / ".storage", ha / "tts", data / "piper", data / "voice/huggingface", data / "voice/voices", data / "music-assistant", data / "restore", data / "control"):
         folder.mkdir(parents=True)
     (ha / ".storage/auth").write_text("secret")
     (ha / "tts/a.mp3").write_text("x")
     (ha / "home-assistant.log.1").write_text("x")
     (data / "piper/voice.onnx").write_text("x")
-    (data / "voice/model.onnx").write_text("x")
+    (data / "voice/huggingface/model.onnx").write_text("x")
+    (data / "voice/voices/mine.pt").write_text("x")
     (data / "restore/old.tar.gz.restored").write_text("x")
     # A database in use, with rows that are only in its -wal file
     db = sqlite3.connect(data / "music-assistant/library.db")
@@ -47,7 +48,7 @@ def test_backup_and_restore(tmp: Path) -> None:
         assert archive.stat().st_mode & 0o077 == 0
     with tarfile.open(archive) as tar:
         files = {m.name for m in tar if m.isfile()}
-    assert files == {"data/homeassistant/.storage/auth", "data/music-assistant/library.db"}, files
+    assert files == {"data/homeassistant/.storage/auth", "data/music-assistant/library.db", "data/voice/voices/mine.pt"}, files
 
     # The new host has its own data, which must be kept aside
     (new / "homeassistant").mkdir(parents=True)
@@ -61,6 +62,7 @@ def test_backup_and_restore(tmp: Path) -> None:
     assert (new / "homeassistant/.storage/auth").read_text() == "secret"
     assert (new / "before-restore/homeassistant/mine").read_text() == "before"
     assert (new / "piper/voice.onnx").exists()
+    assert (new / "voice/voices/mine.pt").exists()
     restored = sqlite3.connect(new / "music-assistant/library.db")
     assert restored.execute("select n from t").fetchall() == [(42,)]
     restored.close()

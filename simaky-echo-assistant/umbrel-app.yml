@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-echo-assistant
 category: automation
 name: Echo Assistant
-version: "2026.12.4-patch.4"
+version: "2026.12.4-patch.5"
 tagline: A Ukrainian voice assistant with music, weather, news and timers
 icon: https://raw.githubusercontent.com/Simaky/umbrel-app-store/main/simaky-echo-assistant/icon.svg
 description: >-
@@ -54,11 +54,11 @@ description: >-
 
   This app is not affiliated with Amazon.
 releaseNotes: |-
-  A much better voice: HolosTTS puts Ukrainian stress in the right place and reads numbers and dates as words.
+  Timers now speak with the voice you chose, and with the spare one if it is down.
 
-  To use it, add Wyoming Protocol with host voice and port 10200, then choose Holos TTS in Settings, Voice assistants.
+  You can add voices of your own, and the daily backup keeps them.
 
-  It downloads 0.95 GB on the first start and uses up to 2 GB of memory. Piper stays as the spare voice.
+  Exchange rates are read in hryvnias and kopiykas.
 developer: Simaky
 website: https://github.com/Simaky/umbrel-app-store
 dependencies: []

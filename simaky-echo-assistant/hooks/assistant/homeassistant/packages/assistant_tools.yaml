@@ -178,14 +178,15 @@ script:
               entity_id: "{{ player }}"
         else:
           - variables:
-              holos: "{{ states.tts.holos_tts is not none and is_state('binary_sensor.echo_voice', 'on') }}"
+              # The Entity Fallback chain has the chosen voice and switches to the spare one by itself
+              voice: "{{ integration_entities('entity_fallback') | select('match', 'tts') | list | first | default('tts.holos_tts' if states.tts.holos_tts is not none else 'tts.piper') }}"
           - action: tts.speak
             target:
-              entity_id: "{{ 'tts.holos_tts' if holos else 'tts.piper' }}"
+              entity_id: "{{ voice }}"
             data:
               media_player_entity_id: "{{ player }}"
               message: "{{ message }}"
-              language: "{{ 'uk' if holos else 'uk_UA' }}"
+              language: "{{ 'uk_UA' if voice == 'tts.piper' else 'uk' }}"
 
 intent_script:
   CancelToolTimers:

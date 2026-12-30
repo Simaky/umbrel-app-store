@@ -32,6 +32,8 @@ def restore(data: Path) -> None:
         if (data / name).exists():
             (data / name).rename(old / name)
         (new / "data" / name).rename(data / name)
+    if (new / "data/voice/voices").is_dir():  # the user's own voices
+        shutil.copytree(new / "data/voice/voices", data / "voice/voices", dirs_exist_ok=True)
     shutil.rmtree(new)
     archive.rename(archive.with_name(archive.name + ".restored"))
     print(f"Restored {archive.name}. The data from before is in data/before-restore", flush=True)
