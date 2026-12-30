@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Runs before the other containers on every start, as root.
+
+Restores the newest data/restore/*.tar.gz, if there is one, and writes the configuration.
+"""
+import shutil
+import sys
+import tarfile
+from pathlib import Path
+
+RESTORED = ("homeassistant", "music-assistant")
+
+
+def restore(data: Path) -> None:
+    archives = sorted((data / "restore").glob("*.tar.gz"))
+    if not archives:
+        return
+    archive, new, old = archives[-1], data / ".restoring", data / "before-restore"
+    shutil.rmtree(new, ignore_errors=True)
+    with tarfile.open(archive) as tar:
+        tar.extractall(new, filter="data")
+    # Nothing is replaced until the whole archive is unpacked and looks right
+    missing = [name for name in RESTORED if not (new / "data" / name).is_dir()]
+    if missing:
+        shutil.rmtree(new)
+        raise SystemExit(f"{archive.name} is not a backup of this app: no {', '.join(missing)}")
+    if old.exists():
+        shutil.rmtree(old)
+    old.mkdir()
+    for name in RESTORED:
+        if (data / name).exists():
+            (data / name).rename(old / name)
+        (new / "data" / name).rename(data / name)
+    shutil.rmtree(new)
+    archive.rename(archive.with_name(archive.name + ".restored"))
+    print(f"Restored {archive.name}. The data from before is in data/before-restore", flush=True)
+
+
+def configure(data: Path, source: Path) -> None:
+    config = data / "homeassistant"
+    for folder in (config, data / "music-assistant", data / "piper", data / "control"):
+        folder.mkdir(parents=True, exist_ok=True)
+    for name in ("automations", "scripts", "scenes"):
+        (config / f"{name}.yaml").touch()
+    target, wanted = config / "configuration.yaml", (source / "homeassistant/configuration.yaml").read_bytes()
+    if target.exists() and target.read_bytes() != wanted:
+        target.replace(config / "configuration.yaml.old")
+    target.write_bytes(wanted)
+
+
+if __name__ == "__main__":
+    data, source = (Path(p) for p in (sys.argv[1:] or ("/data", "/assistant")))
+    restore(data)
+    configure(data, source)

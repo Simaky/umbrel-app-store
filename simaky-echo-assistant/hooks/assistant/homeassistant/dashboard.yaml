@@ -1,0 +1,154 @@
+views:
+  - title: Дім
+    path: home
+    icon: mdi:home
+    type: sections
+    max_columns: 3
+    badges:
+      - type: entity
+        entity: binary_sensor.echo_problem
+        name: Стан
+        show_name: true
+        tap_action: {action: navigate, navigation_path: /echo-assistant/status}
+      - type: entity
+        entity: sensor.echo_timers
+        name: Таймери
+        show_name: true
+      - type: entity
+        entity: sensor.echo_backup_time
+        name: Копія
+        show_name: true
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Музика
+            icon: mdi:music
+            tap_action: {action: none}
+          - type: media-control
+            entity: media_player.echo_player
+            grid_options: {columns: full}
+          - type: tile
+            entity: media_player.echo_player
+            name: Гучність
+            icon: mdi:volume-high
+            hide_state: true
+            features: [{type: media-player-volume-slider}]
+            features_position: inline
+            grid_options: {columns: full}
+          - &command
+            type: button
+            name: Улюблене
+            icon: mdi:heart
+            grid_options: {columns: 4, rows: 2}
+            tap_action: &say
+              action: perform-action
+              perform_action: script.say_to_assistant
+              data: {text: Увімкни улюблену музику}
+          - <<: *command
+            name: Щось схоже
+            icon: mdi:radio-tower
+            tap_action:
+              <<: *say
+              data: {text: Увімкни щось схоже}
+          - <<: *command
+            name: Перемішати
+            icon: mdi:shuffle-variant
+            tap_action:
+              <<: *say
+              data: {text: Перемішай}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Асистент
+            icon: mdi:account-voice
+          - type: button
+            name: Поговорити
+            icon: mdi:microphone-message
+            grid_options: {columns: full, rows: 3}
+            tap_action: {action: assist, pipeline_id: preferred, start_listening: true}
+          - type: heading
+            heading: Таймери
+            icon: mdi:timer-outline
+            badges: [{type: entity, entity: sensor.echo_timers}]
+          - &timer
+            type: button
+            name: 5 хв
+            icon: mdi:timer-plus-outline
+            grid_options: {columns: 3, rows: 2}
+            tap_action:
+              action: perform-action
+              perform_action: script.start_timer
+              data: {seconds: 300}
+          - <<: *timer
+            name: 15 хв
+            tap_action:
+              action: perform-action
+              perform_action: script.start_timer
+              data: {seconds: 900}
+          - <<: *timer
+            name: 30 хв
+            tap_action:
+              action: perform-action
+              perform_action: script.start_timer
+              data: {seconds: 1800}
+          - <<: *timer
+            name: Скасувати
+            icon: mdi:timer-off-outline
+            tap_action:
+              action: perform-action
+              perform_action: script.cancel_timers
+      - type: grid
+        cards:
+          - type: heading
+            heading: Погода
+            icon: mdi:weather-partly-cloudy
+          - type: weather-forecast
+            entity: weather.home
+            forecast_type: daily
+            grid_options: {columns: full}
+
+  - title: Стан
+    path: status
+    icon: mdi:heart-pulse
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Сервіси
+            icon: mdi:server
+          - {type: tile, entity: binary_sensor.echo_gemini, icon: mdi:creation, color: green}
+          - {type: tile, entity: binary_sensor.echo_piper, icon: mdi:account-voice, color: green}
+          - {type: tile, entity: binary_sensor.echo_music_assistant, icon: mdi:music-box, color: green}
+          - {type: tile, entity: binary_sensor.echo_youtube_tokens, icon: mdi:key-variant, color: green}
+          - type: tile
+            entity: sensor.echo_youtube
+            grid_options: {columns: full}
+          - type: markdown
+            visibility:
+              - {condition: state, entity: sensor.echo_youtube, state: Потрібні нові cookie}
+            content: >-
+              Вхід YouTube Music застарів. Відкрий Music Assistant, **Settings → Music providers → YouTube Music**
+              і встав свіжі cookie.
+            grid_options: {columns: full}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Сервер
+            icon: mdi:chip
+          - {type: gauge, entity: sensor.echo_memory, name: Памʼять, min: 0, max: 100, severity: {green: 0, yellow: 75, red: 90}, grid_options: {columns: 6}}
+          - {type: gauge, entity: sensor.echo_load, name: Процесор, min: 0, max: 100, severity: {green: 0, yellow: 75, red: 95}, grid_options: {columns: 6}}
+          - {type: tile, entity: sensor.echo_disk_free, grid_options: {columns: full}}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Резервна копія
+            icon: mdi:backup-restore
+          - {type: tile, entity: sensor.echo_backup_time, icon: mdi:clock-check-outline, grid_options: {columns: full}}
+          - type: button
+            name: Зробити копію зараз
+            icon: mdi:content-save
+            grid_options: {columns: full, rows: 2}
+            tap_action: {action: perform-action, perform_action: script.backup_now}

@@ -1,0 +1,205 @@
+# Tools for Gemini beyond music: weather forecast, news, Wikipedia, exchange rates and timers.
+# Free sources without keys: Google Search in the Gemini API needs billing.
+
+rest_command:
+  news_feed:
+    url: >-
+      https://news.google.com/rss{{ '/search' if topic | default('') else '' }}?hl=uk&gl=UA&ceid=UA:uk{{ '&q=' ~ (topic ~ ' when:7d') | urlencode if topic | default('') else '' }}
+    timeout: 15
+  wikipedia_search:
+    url: >-
+      https://uk.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3&prop=extracts&exintro=1&explaintext=1&exchars=1200&exlimit=3&gsrsearch={{ query | urlencode }}
+    headers:
+      User-Agent: home-voice-assistant/1.0
+    timeout: 15
+  nbu_rates:
+    url: https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json
+    timeout: 15
+
+script:
+  weather_forecast:
+    alias: Прогноз погоди
+    description: Returns the weather forecast at home. Use it for any question about future weather.
+    mode: parallel
+    fields:
+      kind:
+        required: true
+        description: daily for the coming days, hourly for the next 24 hours.
+        selector: {select: {options: [daily, hourly]}}
+    sequence:
+      - action: weather.get_forecasts
+        target:
+          entity_id: weather.home
+        data:
+          type: "{{ kind }}"
+        response_variable: answer
+      - variables:
+          result: >-
+            {% set ns = namespace(out=[]) %}
+            {% for f in answer['weather.home'].forecast[:24] %}
+            {% set t = f.datetime | as_datetime | as_local %}
+            {% set ns.out = ns.out + [{'time': t.strftime('%Y-%m-%d' if kind == 'daily' else '%Y-%m-%d %H:%M'), 'condition': f.condition, 'temperature_c': f.temperature, 'low_c': f.templow | default(none), 'rain_mm': f.precipitation | default(none), 'wind_kmh': f.wind_speed | default(none)}] %}
+            {% endfor %}
+            {{ {'today': now().strftime('%Y-%m-%d'), 'forecast': ns.out} }}
+      - stop: Done
+        response_variable: result
+
+  news_search:
+    alias: Новини
+    description: >-
+      Returns fresh news headlines from the internet with source and time. Use it for news and for anything recent or
+      changing: events, sport results, politics, releases, prices. Headlines only, so do not add details that are not in them.
+    mode: parallel
+    fields:
+      topic:
+        description: Search words in Ukrainian. Leave out for the main news of the day.
+        selector: {text: }
+    sequence:
+      - action: rest_command.news_feed
+        data:
+          topic: "{{ topic | default('') }}"
+        response_variable: feed
+      - variables:
+          result: >-
+            {% set items = feed.content | regex_findall('(?s)<item>.*?<title>(.*?)</title>.*?<pubDate>(.*?)</pubDate>') %}
+            {% set ns = namespace(out=[]) %}
+            {% for i in items[:8] %}
+            {% set ns.out = ns.out + [{'title': i[0] | replace('&amp;', '&') | replace('&quot;', '"') | replace('&#39;', "'"), 'published': i[1]}] %}
+            {% endfor %}
+            {{ {'headlines': ns.out} }}
+      - stop: Done
+        response_variable: result
+
+  wikipedia_lookup:
+    alias: Вікіпедія
+    description: Returns the start of matching Ukrainian Wikipedia articles. Use it to check facts about people, places, history, science and culture.
+    mode: parallel
+    fields:
+      query:
+        required: true
+        description: What to look up, in Ukrainian.
+        selector: {text: }
+    sequence:
+      - action: rest_command.wikipedia_search
+        data:
+          query: "{{ query }}"
+        response_variable: wiki
+      - variables:
+          result: >-
+            {% set ns = namespace(out=[]) %}
+            {% for p in ((wiki.content.query | default({})).pages | default({})).values() | sort(attribute='index') %}
+            {% set ns.out = ns.out + [{'title': p.title, 'text': p.extract | default('')}] %}
+            {% endfor %}
+            {{ {'articles': ns.out} }}
+      - stop: Done
+        response_variable: result
+
+  exchange_rate:
+    alias: Курс валют
+    description: Returns the official National Bank of Ukraine rate of a currency in hryvnias. It is not the cash rate at exchange offices.
+    mode: parallel
+    fields:
+      currency:
+        required: true
+        description: Three-letter currency code, for example USD, EUR or PLN.
+        selector: {text: }
+    sequence:
+      - action: rest_command.nbu_rates
+        response_variable: nbu
+      - variables:
+          result: >-
+            {% set rows = nbu.content if nbu.content is not string else nbu.content | from_json %}
+            {% set r = rows | selectattr('cc', 'eq', currency | upper) | list %}
+            {{ {'currency': r[0].cc, 'hryvnias': r[0].rate, 'date': r[0].exchangedate} if r else {'error': 'unknown currency'} }}
+      - stop: Done
+        response_variable: result
+
+  start_timer:
+    alias: Поставити таймер
+    description: >-
+      Starts a timer. When it ends, it is announced on the speaker, or the music is paused.
+      Use it for timers, for reminders after some time, and for "turn the music off in half an hour".
+    mode: parallel
+    max: 20
+    fields:
+      seconds:
+        required: true
+        description: Length of the timer in seconds.
+        selector: {number: {min: 1, max: 86400}}
+      message:
+        description: What to say at the end, in Ukrainian, for example "Паста готова".
+        selector: {text: }
+      then:
+        description: announce (default) says the message, pause_music pauses the music.
+        selector: {select: {options: [announce, pause_music]}}
+    sequence:
+      # In the background: the answer must not wait for the timer to end
+      - action: script.turn_on
+        target:
+          entity_id: script.run_timer
+        data:
+          variables:
+            seconds: "{{ seconds | int }}"
+            message: "{{ message | default('Таймер завершився', true) }}"
+            then: "{{ then | default('announce') }}"
+
+  cancel_timers:
+    alias: Скасувати таймери
+    description: Cancels all running timers.
+    mode: single
+    sequence:
+      - variables:
+          result:
+            cancelled: "{{ state_attr('script.run_timer', 'current') | int(0) }}"
+      - action: script.turn_off
+        target:
+          entity_id: script.run_timer
+      - stop: Done
+        response_variable: result
+
+  run_timer:
+    alias: Таймер у фоні
+    description: Internal, started by start_timer.
+    mode: parallel
+    max: 20
+    variables:
+      player: "{% set p = integration_entities('music_assistant') | select('match', 'media_player') | reject('is_state', 'unavailable') | sort | list %}{{ (p | select('is_state', 'playing') | list + p | select('is_state', 'paused') | list + p + ['media_player.none']) | first }}"
+    sequence:
+      # shortcut: a Home Assistant restart loses running timers; the Echo will run its own timers
+      - delay:
+          seconds: "{{ seconds | int }}"
+      - if: "{{ then == 'pause_music' }}"
+        then:
+          - action: media_player.media_pause
+            target:
+              entity_id: "{{ player }}"
+        else:
+          - action: tts.speak
+            target:
+              entity_id: tts.piper
+            data:
+              media_player_entity_id: "{{ player }}"
+              message: "{{ message }}"
+              language: uk_UA
+              options:
+                voice: uk_UA-mykyta-high
+
+intent_script:
+  CancelToolTimers:
+    platforms: [local_only]
+    speech:
+      text: "{% if action_response.cancelled | int > 0 %}Таймери скасовано{% else %}Активних таймерів немає{% endif %}"
+    action:
+      - action: script.cancel_timers
+        response_variable: result
+      - stop: Done
+        response_variable: result
+  MusicSleep:
+    platforms: [local_only]
+    speech:
+      text: "Добре, вимкну музику через {{ sleep_minutes | int }} хвилин"
+    action:
+      - action: script.start_timer
+        data:
+          seconds: "{{ sleep_minutes | int * 60 }}"
+          then: pause_music

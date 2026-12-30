@@ -1,0 +1,195 @@
+# Actions for custom_sentences/uk/music.yaml.
+# "platforms: [local_only]" hides these from Gemini: no such domain exists, so they never match. Gemini would see them
+# without their slots and call them with an empty name. It gets script.music_find_and_play and the built-in media tools.
+# shortcut: uses the player that is playing, then a paused one, then the first; pick by room once there are several speakers
+
+MusicPlayTrack:
+  platforms: [local_only]
+  speech:
+    text: "{% if action_response.name %}Вмикаю {{ action_response.name }}{% else %}Такого не знайдено{% endif %}"
+  action:
+    - action: script.music_find_and_play
+      data:
+        kind: track
+        query: "{{ music_track }}"
+      response_variable: result
+    - stop: Done
+      response_variable: result
+
+MusicPlayArtist:
+  platforms: [local_only]
+  speech:
+    text: "{% if action_response.name %}Вмикаю {{ action_response.name }}{% else %}Такого не знайдено{% endif %}"
+  action:
+    - action: script.music_find_and_play
+      data:
+        kind: artist
+        query: "{{ music_artist }}"
+      response_variable: result
+    - stop: Done
+      response_variable: result
+
+MusicPlayAlbum:
+  platforms: [local_only]
+  speech:
+    text: "{% if action_response.name %}Вмикаю альбом {{ action_response.name }}{% else %}Такого не знайдено{% endif %}"
+  action:
+    - action: script.music_find_and_play
+      data:
+        kind: album
+        query: "{{ music_album }}"
+      response_variable: result
+    - stop: Done
+      response_variable: result
+
+MusicPlayPlaylist:
+  platforms: [local_only]
+  speech:
+    text: "{% if action_response.name %}Вмикаю плейлист {{ action_response.name }}{% else %}Такого не знайдено{% endif %}"
+  action:
+    - action: script.music_find_and_play
+      data:
+        kind: playlist
+        query: "{{ music_playlist }}"
+      response_variable: result
+    - stop: Done
+      response_variable: result
+
+MusicPlayFavorites:
+  platforms: [local_only]
+  speech:
+    text: "{% if action_response.count > 0 %}Вмикаю улюблені пісні{% else %}В улюблених поки немає пісень{% endif %}"
+  action:
+    - variables:
+        player: &player "{% set p = integration_entities('music_assistant') | select('match', 'media_player') | reject('is_state', 'unavailable') | sort | list %}{{ (p | select('is_state', 'playing') | list + p | select('is_state', 'paused') | list + p + ['media_player.none']) | first }}"
+    - action: music_assistant.get_library
+      data:
+        config_entry_id: "{{ config_entry_id(player) }}"
+        media_type: track
+        favorite: true
+        order_by: random
+        limit: 50
+      response_variable: library
+    - variables:
+        uris: "{{ library['items'] | map(attribute='uri') | list }}"
+        result:
+          count: "{{ uris | count }}"
+    - if: "{{ uris | count > 0 }}"
+      then:
+        - action: script.turn_on
+          target:
+            entity_id: script.music_start
+          data:
+            variables:
+              player: "{{ player }}"
+              uri: "{{ uris }}"
+              radio: false
+    - stop: Done
+      response_variable: result
+
+MusicPlaySimilar:
+  platforms: [local_only]
+  speech:
+    text: "Вмикаю щось схоже"
+  action:
+    - variables:
+        player: *player
+    - action: script.turn_on
+      target:
+        entity_id: script.music_start
+      data:
+        variables:
+          player: "{{ player }}"
+          uri: "{{ state_attr(player, 'media_content_id') }}"
+          radio: true
+
+MusicPause:
+  platforms: [local_only]
+  speech:
+    text: "Пауза"
+  action:
+    - action: media_player.media_pause
+      target:
+        entity_id: *player
+
+MusicResume:
+  platforms: [local_only]
+  speech:
+    text: "Продовжую"
+  action:
+    - action: media_player.media_play
+      target:
+        entity_id: *player
+
+MusicNext:
+  platforms: [local_only]
+  speech:
+    text: "Наступна"
+  action:
+    - action: media_player.media_next_track
+      target:
+        entity_id: *player
+
+MusicPrevious:
+  platforms: [local_only]
+  speech:
+    text: "Попередня"
+  action:
+    - action: media_player.media_previous_track
+      target:
+        entity_id: *player
+
+MusicVolumeUp:
+  platforms: [local_only]
+  speech:
+    text: "Голосніше"
+  action:
+    - variables:
+        player: *player
+    - action: media_player.volume_set
+      target:
+        entity_id: "{{ player }}"
+      data:
+        volume_level: "{% set v = state_attr(player, 'volume_level') | float(0.3) %}{{ [v + 0.1, 1] | min }}"
+
+MusicVolumeDown:
+  platforms: [local_only]
+  speech:
+    text: "Тихіше"
+  action:
+    - variables:
+        player: *player
+    - action: media_player.volume_set
+      target:
+        entity_id: "{{ player }}"
+      data:
+        volume_level: "{% set v = state_attr(player, 'volume_level') | float(0.3) %}{{ [v - 0.1, 0] | max }}"
+
+MusicVolumeSet:
+  platforms: [local_only]
+  speech:
+    text: "Гучність {{ music_volume | int }}"
+  action:
+    - action: media_player.volume_set
+      target:
+        entity_id: *player
+      data:
+        volume_level: "{{ music_volume | int / 100 }}"
+
+MusicNowPlaying:
+  platforms: [local_only]
+  speech:
+    text: >-
+      {% set p = integration_entities('music_assistant') | select('match', 'media_player') | select('is_state', 'playing') | first | default(none) %}
+      {% if p %}Зараз грає {{ state_attr(p, 'media_title') }}, {{ state_attr(p, 'media_artist') }}{% else %}Зараз нічого не грає{% endif %}
+
+MusicShuffle:
+  platforms: [local_only]
+  speech:
+    text: "Перемішую"
+  action:
+    - action: media_player.shuffle_set
+      target:
+        entity_id: *player
+      data:
+        shuffle: true

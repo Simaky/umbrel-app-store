@@ -1,0 +1,214 @@
+# Scripts behind the music voice commands. Used by music_intents.yaml.
+
+music_find_and_play:
+  alias: Знайти і ввімкнути музику
+  # Gemini reads this description and the field descriptions when it uses the script as a tool
+  description: >-
+    Finds music on YouTube Music by its exact name and plays the first result on the speaker. Use it when the user names
+    a song, artist, album or playlist. Do not put a mood or description in the query: for "something calm by X" call
+    music_search for the artist X, choose fitting songs you know, and pass their uris to music_play_uris.
+    Returns the name of what was found; an empty name means nothing was found. Always tell the user that name, and say so
+    if it is not what they asked for.
+  mode: parallel
+  fields:
+    kind:
+      required: true
+      description: What to look for.
+      selector: {select: {options: [track, artist, album, playlist]}}
+    query:
+      required: true
+      description: Name to search for, for example "Океан Ельзи" or "Linkin Park Numb". For a track or album put the artist first.
+      selector: {text: }
+    enqueue:
+      description: replace (default) plays now, next plays after the current song, add puts it at the end of the queue.
+      selector: {select: {options: [replace, next, add]}}
+  variables:
+    player: "{% set p = integration_entities('music_assistant') | select('match', 'media_player') | reject('is_state', 'unavailable') | sort | list %}{{ (p | select('is_state', 'playing') | list + p | select('is_state', 'paused') | list + p + ['media_player.none']) | first }}"
+  sequence:
+    - action: music_assistant.search
+      data:
+        config_entry_id: "{{ config_entry_id(player) }}"
+        # "Meteora гурту Linkin Park" finds nothing; "Linkin Park Meteora" does
+        name: >-
+          {% set m = query | regex_findall('^(.+?) (?:гурту|групи|виконавця|виконавиці|співака|співачки) (.+)$') %}
+          {{ m[0][1] ~ ' ' ~ m[0][0] if m else query }}
+        media_type: "{{ [kind] }}"
+        limit: 1
+      response_variable: found
+    - variables:
+        items: "{{ found[kind ~ 's'] | default([], true) }}"
+        result:
+          name: >-
+            {% if items %}{% set who = items[0].artists | default([], true) | map(attribute='name') | join(', ') %}
+            {{ items[0].name ~ (', ' ~ who if who else '') }}{% endif %}
+    - if: "{{ items | count > 0 }}"
+      then:
+        # YouTube needs about 4 seconds to start a stream, so do not make the answer wait for it
+        - action: script.turn_on
+          target:
+            entity_id: script.music_start
+          data:
+            variables:
+              player: "{{ player }}"
+              uri: "{{ items[0].uri }}"
+              enqueue: "{{ enqueue | default('replace') }}"
+              radio: "{{ kind == 'track' and enqueue | default('replace') == 'replace' }}"
+    - stop: Done
+      response_variable: result
+
+music_start:
+  alias: Запустити музику
+  description: Plays one item now. With radio, similar songs are added to the queue after it starts.
+  mode: restart
+  fields:
+    player: {required: true, selector: {entity: {domain: media_player}}}
+    uri: {required: true, selector: {text: }}
+    radio: {required: true, selector: {boolean: }}
+    enqueue: {selector: {text: }}
+  sequence:
+    - action: music_assistant.play_media
+      target:
+        entity_id: "{{ player }}"
+      data:
+        media_id: "{{ uri }}"
+        enqueue: "{{ enqueue | default('replace') }}"
+    - if: "{{ radio }}"
+      then:
+        - action: music_assistant.play_media
+          target:
+            entity_id: "{{ player }}"
+          data:
+            media_id: "{{ uri }}"
+            enqueue: add
+            radio_mode: true
+
+# The scripts below are tools for Gemini: with them it can handle requests that have no ready-made sentence.
+
+music_search:
+  alias: Пошук музики
+  description: >-
+    Searches YouTube Music, or the user's own library, and returns items with name, artists and uri without playing them.
+    Use it to choose between results or to collect several songs, then pass the uris to music_play_uris.
+  mode: parallel
+  fields:
+    kind:
+      required: true
+      description: What to look for.
+      selector: {select: {options: [track, artist, album, playlist]}}
+    query:
+      description: Name to search for. Without it the script lists the library.
+      selector: {text: }
+    source:
+      description: youtube (default), library for the user's own music and playlists, or favorites for the user's liked music.
+      selector: {select: {options: [youtube, library, favorites]}}
+  variables:
+    player: "{% set p = integration_entities('music_assistant') | select('match', 'media_player') | reject('is_state', 'unavailable') | sort | list %}{{ (p | select('is_state', 'playing') | list + p | select('is_state', 'paused') | list + p + ['media_player.none']) | first }}"
+    from_library: "{{ source | default('youtube') != 'youtube' or not query | default('') }}"
+  sequence:
+    - if: "{{ from_library }}"
+      then:
+        - action: music_assistant.get_library
+          data: >-
+            {% set d = {'config_entry_id': config_entry_id(player), 'media_type': kind, 'limit': 25} %}
+            {% if query | default('') %}{% set d = dict(d, search=query) %}{% endif %}
+            {% if source | default('') == 'favorites' %}{% set d = dict(d, favorite=true) %}{% endif %}
+            {{ d }}
+          response_variable: found
+      else:
+        - action: music_assistant.search
+          data:
+            config_entry_id: "{{ config_entry_id(player) }}"
+            name: "{{ query }}"
+            media_type: "{{ [kind] }}"
+            limit: 10
+          response_variable: found
+    - variables:
+        result: >-
+          {% set ns = namespace(out=[]) %}
+          {% for i in (found['items'] if from_library else found[kind ~ 's']) | default([], true) %}
+          {% set ns.out = ns.out + [{'name': i.name, 'artists': i.artists | default([], true) | map(attribute='name') | join(', '), 'uri': i.uri}] %}
+          {% endfor %}
+          {{ {'items': ns.out} }}
+    - stop: Done
+      response_variable: result
+
+music_play_uris:
+  alias: Відтворити знайдене
+  description: Plays one or more uris returned by music_search, or adds them to the queue.
+  mode: queued
+  fields:
+    uris:
+      required: true
+      description: The uris, in the order to play them.
+      selector: {text: {multiple: true}}
+    enqueue:
+      description: replace (default) plays now instead of the current queue, next plays after the current song, add puts them at the end.
+      selector: {select: {options: [replace, next, add]}}
+  variables:
+    player: "{% set p = integration_entities('music_assistant') | select('match', 'media_player') | reject('is_state', 'unavailable') | sort | list %}{{ (p | select('is_state', 'playing') | list + p | select('is_state', 'paused') | list + p + ['media_player.none']) | first }}"
+  sequence:
+    - action: music_assistant.play_media
+      target:
+        entity_id: "{{ player }}"
+      data:
+        media_id: "{{ uris }}"
+        enqueue: "{{ enqueue | default('replace') }}"
+
+music_control:
+  alias: Керування музикою
+  description: Controls the music that is already playing on the speaker.
+  mode: queued
+  fields:
+    command:
+      required: true
+      description: What to do. seek and volume also need value.
+      selector: {select: {options: [play, pause, next, previous, restart_song, seek, volume, shuffle_on, shuffle_off, repeat_one, repeat_all, repeat_off, clear_queue]}}
+    value:
+      description: For seek the position in seconds, for volume a percentage from 0 to 100.
+      selector: {number: {min: 0, max: 36000}}
+  variables:
+    player: "{% set p = integration_entities('music_assistant') | select('match', 'media_player') | reject('is_state', 'unavailable') | sort | list %}{{ (p | select('is_state', 'playing') | list + p | select('is_state', 'paused') | list + p + ['media_player.none']) | first }}"
+    calls:
+      play: [media_play, {}]
+      pause: [media_pause, {}]
+      next: [media_next_track, {}]
+      previous: [media_previous_track, {}]
+      restart_song: [media_seek, {seek_position: 0}]
+      seek: [media_seek, {seek_position: "{{ value | default(0) }}"}]
+      volume: [volume_set, {volume_level: "{{ [value | default(10) | float, 100] | min / 100 }}"}]
+      shuffle_on: [shuffle_set, {shuffle: true}]
+      shuffle_off: [shuffle_set, {shuffle: false}]
+      repeat_one: [repeat_set, {repeat: one}]
+      repeat_all: [repeat_set, {repeat: all}]
+      repeat_off: [repeat_set, {repeat: "off"}]
+      clear_queue: [clear_playlist, {}]
+  sequence:
+    - action: "media_player.{{ calls[command][0] }}"
+      target:
+        entity_id: "{{ player }}"
+      data: "{{ calls[command][1] }}"
+
+music_status:
+  alias: Що грає
+  description: Returns the current song, its position in seconds, the next song, volume, shuffle and repeat.
+  mode: parallel
+  variables:
+    player: "{% set p = integration_entities('music_assistant') | select('match', 'media_player') | reject('is_state', 'unavailable') | sort | list %}{{ (p | select('is_state', 'playing') | list + p | select('is_state', 'paused') | list + p + ['media_player.none']) | first }}"
+  sequence:
+    - action: music_assistant.get_queue
+      target:
+        entity_id: "{{ player }}"
+      response_variable: queues
+    - variables:
+        q: "{{ queues[player] }}"
+        result:
+          state: "{{ states(player) }}"
+          current: "{{ (q.current_item or {}).get('name', '') }}"
+          next: "{{ (q.next_item or {}).get('name', '') }}"
+          songs_in_queue: "{{ q['items'] }}"
+          position: "{{ q.elapsed_time | default(0) | int }}"
+          volume: "{{ (state_attr(player, 'volume_level') | float(0) * 100) | round }}"
+          shuffle: "{{ q.shuffle_enabled }}"
+          repeat: "{{ q.repeat_mode }}"
+    - stop: Done
+      response_variable: result

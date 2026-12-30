@@ -1,0 +1,119 @@
+# Entities behind dashboard.yaml. Names of players and agents differ between homes, so the dashboard uses these instead.
+
+command_line:
+  - sensor:
+      name: Echo server status
+      unique_id: echo_server_status
+      command: python3 /config/echo/status.py
+      scan_interval: 30
+      command_timeout: 10
+      value_template: "{{ 'ok' if value_json.memory_percent is defined else 'unknown' }}"
+      json_attributes: [memory_percent, load_percent, disk_free_gb, backup_time, youtube, piper, music_assistant, youtube_tokens]
+
+template:
+  - sensor:
+      - name: Памʼять сервера
+        unique_id: echo_memory
+        default_entity_id: sensor.echo_memory
+        unit_of_measurement: "%"
+        state_class: measurement
+        availability: "{{ state_attr('sensor.echo_server_status', 'memory_percent') is not none }}"
+        state: "{{ state_attr('sensor.echo_server_status', 'memory_percent') }}"
+      - name: Процесор сервера
+        unique_id: echo_load
+        default_entity_id: sensor.echo_load
+        unit_of_measurement: "%"
+        state_class: measurement
+        availability: "{{ state_attr('sensor.echo_server_status', 'load_percent') is not none }}"
+        state: "{{ state_attr('sensor.echo_server_status', 'load_percent') }}"
+      - name: Вільно на диску
+        unique_id: echo_disk_free
+        default_entity_id: sensor.echo_disk_free
+        icon: mdi:harddisk
+        unit_of_measurement: GB
+        device_class: data_size
+        availability: "{{ state_attr('sensor.echo_server_status', 'disk_free_gb') is not none }}"
+        state: "{{ state_attr('sensor.echo_server_status', 'disk_free_gb') }}"
+      - name: Остання копія
+        unique_id: echo_backup_time
+        default_entity_id: sensor.echo_backup_time
+        device_class: timestamp
+        availability: "{{ state_attr('sensor.echo_server_status', 'backup_time') is not none }}"
+        state: "{{ state_attr('sensor.echo_server_status', 'backup_time') | as_datetime }}"
+      - name: Активні таймери
+        unique_id: echo_timers
+        default_entity_id: sensor.echo_timers
+        icon: mdi:timer-outline
+        state: "{{ state_attr('script.run_timer', 'current') | int(0) }}"
+      - name: Вхід YouTube Music
+        unique_id: echo_youtube
+        default_entity_id: sensor.echo_youtube
+        icon: >-
+          {{ {'ok': 'mdi:check-circle', 'expired': 'mdi:cookie-alert', 'blocked': 'mdi:cancel'}.get(state_attr('sensor.echo_server_status', 'youtube'), 'mdi:help-circle') }}
+        state: >-
+          {{ {'ok': 'Працює', 'expired': 'Потрібні нові cookie', 'blocked': 'YouTube не віддає звук'}.get(state_attr('sensor.echo_server_status', 'youtube'), 'Невідомо') }}
+
+  - binary_sensor:
+      - name: Голос (Piper)
+        unique_id: echo_piper
+        default_entity_id: binary_sensor.echo_piper
+        device_class: connectivity
+        availability: "{{ state_attr('sensor.echo_server_status', 'piper') is not none }}"
+        state: "{{ state_attr('sensor.echo_server_status', 'piper') }}"
+      - name: Music Assistant
+        unique_id: echo_music_assistant
+        default_entity_id: binary_sensor.echo_music_assistant
+        device_class: connectivity
+        availability: "{{ state_attr('sensor.echo_server_status', 'music_assistant') is not none }}"
+        state: "{{ state_attr('sensor.echo_server_status', 'music_assistant') }}"
+      - name: Токени YouTube
+        unique_id: echo_youtube_tokens
+        default_entity_id: binary_sensor.echo_youtube_tokens
+        device_class: connectivity
+        availability: "{{ state_attr('sensor.echo_server_status', 'youtube_tokens') is not none }}"
+        state: "{{ state_attr('sensor.echo_server_status', 'youtube_tokens') }}"
+      # Only that the integration is loaded: Google does not report how much of the free limit is left
+      - name: Gemini
+        unique_id: echo_gemini
+        default_entity_id: binary_sensor.echo_gemini
+        device_class: connectivity
+        state: "{{ integration_entities('google_generative_ai_conversation') | select('match', 'conversation') | reject('is_state', 'unavailable') | list | count > 0 }}"
+      - name: Потрібна увага
+        unique_id: echo_problem
+        default_entity_id: binary_sensor.echo_problem
+        device_class: problem
+        state: >-
+          {{ state_attr('sensor.echo_server_status', 'youtube') in ['expired', 'blocked']
+             or ['binary_sensor.echo_piper', 'binary_sensor.echo_music_assistant', 'binary_sensor.echo_youtube_tokens', 'binary_sensor.echo_gemini'] | select('is_state', 'off') | list | count > 0
+             or as_timestamp(now()) - (state_attr('sensor.echo_server_status', 'backup_time') | float(0)) > 26 * 3600 }}
+
+# The player that the voice commands would use
+media_player:
+  - platform: universal
+    # This name makes the entity id, media_player.echo_player
+    name: Echo player
+    unique_id: echo_player
+    active_child_template: "{% set p = integration_entities('music_assistant') | select('match', 'media_player') | reject('is_state', 'unavailable') | sort | list %}{{ (p | select('is_state', 'playing') | list + p | select('is_state', 'paused') | list + p + ['media_player.none']) | first }}"
+
+shell_command:
+  request_backup: touch /control/backup-now
+
+script:
+  backup_now:
+    alias: Зробити копію зараз
+    icon: mdi:content-save
+    sequence:
+      - action: shell_command.request_backup
+
+  say_to_assistant:
+    alias: Виконати команду
+    description: Runs a ready-made voice command from a dashboard button.
+    mode: parallel
+    fields:
+      text: {required: true, selector: {text: }}
+    sequence:
+      - action: conversation.process
+        data:
+          agent_id: conversation.home_assistant
+          language: uk
+          text: "{{ text }}"
