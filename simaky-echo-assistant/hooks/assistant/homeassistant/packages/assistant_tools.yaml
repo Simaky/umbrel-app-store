@@ -11,6 +11,8 @@ rest_command:
       https://uk.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3&prop=extracts&exintro=1&explaintext=1&exchars=1200&exlimit=3&gsrsearch={{ query | urlencode }}
     headers:
       User-Agent: home-voice-assistant/1.0
+      # Wikimedia asks bots for gzip and answers 429 to the longer list Home Assistant sends by default
+      Accept-Encoding: gzip
     timeout: 15
   nbu_rates:
     url: https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json

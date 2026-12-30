@@ -75,12 +75,17 @@ Gemini both hears you and answers, so it needs two spares. Speech recognition is
 1. Install **Ollama** from the Umbrel App Store.
 2. In **Settings → Devices & services**, add:
    - **Ollama**: `http://ollama_ollama_1:11434`, then a conversation agent with a model that knows your language and
-     can use tools, for example `gemma4:e4b-it-qat`. Let it control Home Assistant.
+     can use tools, for example `gemma4:e4b-it-qat`. Let it control Home Assistant. Small models follow short
+     English instructions best, such as "Always answer in Ukrainian. Call the matching tool immediately, never ask
+     for optional details."
    - **Wyoming Protocol**: host `speech`, port `10300`
    - **Entity Fallback**, twice: conversation agents (Gemini, then Ollama) and speech-to-text (Gemini, then onnx-asr)
 3. In **Settings → Voice assistants**, choose the two new entries in your assistant instead of Gemini.
 
 The dashboard shows whether the spare model answered last, and why.
+
+If Gemini stays silent, choose another model in its conversation agent: turn off the recommended settings and pick
+`gemini-3.5-flash-lite`.
 
 </details>
 

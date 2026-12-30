@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-echo-assistant
 category: automation
 name: Echo Assistant
-version: "2026.12.4-patch.2"
+version: "2026.12.4-patch.3"
 tagline: A Ukrainian voice assistant with music, weather, news and timers
 icon: https://raw.githubusercontent.com/Simaky/umbrel-app-store/main/simaky-echo-assistant/icon.svg
 description: >-
@@ -54,12 +54,9 @@ description: >-
 
   This app is not affiliated with Amazon.
 releaseNotes: |-
-  The assistant can keep working when Gemini's free limit runs out. New in the app: speech recognition that runs on
-  your Umbrel, and switching to a spare model from the Ollama app. The README tells how to turn both on.
+  Fixed: Wikipedia returned nothing.
 
-  The spare speech recognition uses about 1.5 GB of memory and downloads 630 MB on the first start.
-
-  The dashboard shows who answered last.
+  The README has new advice on spare models and on what to do when Gemini stays silent.
 developer: Simaky
 website: https://github.com/Simaky/umbrel-app-store
 dependencies: []
