@@ -53,7 +53,7 @@ has_backup() { sudo find "$backups" -name 'echo-*.tar.gz' -newer "$1" | grep -q 
 
 echo "Checking the voice commands, backup and restore scripts."
 image=$(yq '.services.homeassistant.image' "$compose_file")
-for test in test_echo_sentences test_echo_backup test_echo_fallback test_echo_usage; do
+for test in test_echo_sentences test_echo_language test_echo_backup test_echo_fallback test_echo_usage; do
   docker run --rm --entrypoint python3 -v "$root:/repo:ro" "$image" "/repo/scripts/$test.py"
 done
 
@@ -80,6 +80,15 @@ state_is sensor.echo_gpu unavailable
 state_is sensor.echo_ollama_model unavailable
 echo '{"name":"Test card","load":7,"temperature":46,"memory_percent":77}' | sudo tee "$APP_DATA_DIR/data/control/gpu.json" >/dev/null
 wait_for state_is sensor.echo_gpu 7
+
+echo "Checking the dashboard's language can be changed."
+in_dashboard() { sudo grep -q "title: $1" "$APP_DATA_DIR/data/homeassistant/echo_dashboard.yaml"; }
+in_dashboard Home
+api "$ha/api/services/input_select/select_option" --data '{"entity_id":"input_select.echo_language","option":"Українська"}' >/dev/null
+wait_for in_dashboard Дім
+# There is no Echo here
+state_is binary_sensor.echo_speaker unavailable
+state_is sensor.echo_speaker unavailable
 
 echo "Checking the themes load."
 docker exec "${app}_homeassistant_1" grep -c "^Catppuccin Auto Latte Mocha:\|^Graphite Auto:" /config/echo/themes/catppuccin.yaml /config/echo/themes/graphite-auto.yaml
@@ -124,12 +133,13 @@ touch "$work/before"
 api "$ha/api/services/script/backup_now" --data '{}' >/dev/null
 wait_for has_backup "$work/before"
 
-echo "Checking the backup restores the login on a new installation."
+echo "Checking the backup restores the login and the language on a new installation."
 compose down
 sudo rm -rf "$APP_DATA_DIR/data/homeassistant" "$APP_DATA_DIR/data/music-assistant"
 sudo sh -c "cp \"\$(ls $backups/echo-*.tar.gz | tail -n 1)\" $APP_DATA_DIR/data/restore/"
 compose up --detach
 wait_for curl -fsS "$ha/manifest.json"
 wait_for api "$ha/api/config"
+in_dashboard Дім
 
 echo "$app passed."

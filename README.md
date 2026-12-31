@@ -48,7 +48,9 @@ Home Assistant, Music Assistant, a Ukrainian voice, a dashboard and a daily back
 4. In **Settings → Voice assistants**, create a Ukrainian assistant with Gemini and Holos TTS. Expose the music,
    weather, news, web search and timer scripts to it.
 
-The **Асистент** dashboard in the sidebar has your music, timers and weather, and shows if something is broken.
+The **Echo Assistant** dashboard in the sidebar has your music, timers, weather and speaker, and shows if something is
+broken. It is in English: tap **Language** at the top of its first page to switch to Ukrainian. The assistant itself speaks
+Ukrainian either way.
 
 > [!IMPORTANT]
 > It can't run next to the separate Home Assistant and Music Assistant apps, because they use the same ports.
@@ -90,7 +92,7 @@ Piper is the spare voice. To switch to it by itself, add **Wyoming Protocol** wi
 
 The assistant searches with [SearXNG](https://docs.searxng.org), which is in the app and needs no key. It asks
 DuckDuckGo and Yahoo, and leaves out results in Russian. After updating from an older version, expose
-**Пошук в інтернеті** to your assistant in **Settings → Voice assistants → Expose**.
+**Web search** to your assistant in **Settings → Voice assistants → Expose**.
 
 Models like to answer from memory or to give up. If yours does, add this to its instructions: "It is now {{
 now().strftime('%Y-%m-%d %H:%M') }}. What you remember is out of date. Before you answer about prices, release dates,
@@ -125,7 +127,7 @@ order, for example `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.6
 speech-to-text one Gemini model and onnx-asr are enough: `gemini-3.5-flash-lite` took over 10 seconds to hear a short
 question, onnx-asr less than one. Gemma on Google's servers is no use here: its limit of 16 000 tokens a minute is one or two questions.
 
-The dashboard shows which model answered last, and why the ones before it didn't. The switch **Лише локальний ШІ** there
+The dashboard shows which model answered last, and why the ones before it didn't. The switch **Local only** there
 leaves out all cloud models, for speech and for answers. Web search, weather and music still use the internet.
 
 For a quicker first answer, set **Keep alive** of the Ollama agent to `-1`, so the model stays in the card's memory, and

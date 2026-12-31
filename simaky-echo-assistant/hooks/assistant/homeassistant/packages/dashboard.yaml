@@ -4,7 +4,7 @@ command_line:
   - sensor:
       name: Echo server status
       unique_id: echo_server_status
-      command: python3 /config/echo/status.py
+      command: "python3 /config/echo/status.py {{ state_attr('sensor.echo_speaker', 'address') or '' }}"
       scan_interval: 30
       command_timeout: 15
       value_template: "{{ 'ok' if value_json.memory_percent is defined else 'unknown' }}"
@@ -29,27 +29,28 @@ command_line:
         - ollama
         - ollama_version
         - ollama_models
+        - speaker_since
 
 sensor:
   - platform: echo_usage
 
 template:
   - sensor:
-      - name: Памʼять сервера
+      - name: Server memory
         unique_id: echo_memory
         default_entity_id: sensor.echo_memory
         unit_of_measurement: "%"
         state_class: measurement
         availability: "{{ state_attr('sensor.echo_server_status', 'memory_percent') is not none }}"
         state: "{{ state_attr('sensor.echo_server_status', 'memory_percent') }}"
-      - name: Процесор сервера
+      - name: Server processor
         unique_id: echo_load
         default_entity_id: sensor.echo_load
         unit_of_measurement: "%"
         state_class: measurement
         availability: "{{ state_attr('sensor.echo_server_status', 'load_percent') is not none }}"
         state: "{{ state_attr('sensor.echo_server_status', 'load_percent') }}"
-      - name: Вільно на диску
+      - name: Free disk space
         unique_id: echo_disk_free
         default_entity_id: sensor.echo_disk_free
         icon: mdi:harddisk
@@ -57,7 +58,7 @@ template:
         device_class: data_size
         availability: "{{ state_attr('sensor.echo_server_status', 'disk_free_gb') is not none }}"
         state: "{{ state_attr('sensor.echo_server_status', 'disk_free_gb') }}"
-      - name: Температура процесора
+      - name: Processor temperature
         unique_id: echo_cpu_temperature
         default_entity_id: sensor.echo_cpu_temperature
         unit_of_measurement: "°C"
@@ -65,7 +66,7 @@ template:
         state_class: measurement
         availability: "{{ state_attr('sensor.echo_server_status', 'cpu_temperature') is not none }}"
         state: "{{ state_attr('sensor.echo_server_status', 'cpu_temperature') }}"
-      - name: Диск сервера
+      - name: Server disk
         unique_id: echo_disk
         default_entity_id: sensor.echo_disk
         icon: mdi:harddisk
@@ -73,7 +74,7 @@ template:
         state_class: measurement
         availability: "{{ state_attr('sensor.echo_server_status', 'disk_percent') is not none }}"
         state: "{{ state_attr('sensor.echo_server_status', 'disk_percent') }}"
-      - name: Відеокарта
+      - name: Graphics card
         unique_id: echo_gpu
         default_entity_id: sensor.echo_gpu
         icon: mdi:expansion-card
@@ -81,7 +82,7 @@ template:
         state_class: measurement
         availability: "{{ (state_attr('sensor.echo_server_status', 'gpu') or {}).get('load') is not none }}"
         state: "{{ (state_attr('sensor.echo_server_status', 'gpu') or {}).get('load') }}"
-      - name: Температура відеокарти
+      - name: Graphics card temperature
         unique_id: echo_gpu_temperature
         default_entity_id: sensor.echo_gpu_temperature
         unit_of_measurement: "°C"
@@ -89,7 +90,7 @@ template:
         state_class: measurement
         availability: "{{ (state_attr('sensor.echo_server_status', 'gpu') or {}).get('temperature') is not none }}"
         state: "{{ (state_attr('sensor.echo_server_status', 'gpu') or {}).get('temperature') }}"
-      - name: Памʼять відеокарти
+      - name: Graphics card memory
         unique_id: echo_gpu_memory
         default_entity_id: sensor.echo_gpu_memory
         icon: mdi:expansion-card-variant
@@ -97,7 +98,7 @@ template:
         state_class: measurement
         availability: "{{ (state_attr('sensor.echo_server_status', 'gpu') or {}).get('memory_percent') is not none }}"
         state: "{{ (state_attr('sensor.echo_server_status', 'gpu') or {}).get('memory_percent') }}"
-      - name: Сервер працює з
+      - name: Server running since
         unique_id: echo_started
         default_entity_id: sensor.echo_started
         icon: mdi:clock-start
@@ -109,7 +110,7 @@ template:
       # Google does not say how much of the free limit is left, so sensor.echo_gemini_requests counts it here.
       # The limit is per model, and on the free tier it is 500 a day for Flash-Lite 3.x and 20 for the others. The real
       # one is known once Google has refused a request. The fullest of the big limits is shown: 20 are soon gone.
-      - name: Денний ліміт Gemini
+      - name: Gemini daily limit
         unique_id: echo_gemini_limit
         default_entity_id: sensor.echo_gemini_limit
         icon: mdi:speedometer
@@ -124,37 +125,42 @@ template:
             {% set used.most = [used.most, 100 * count.requests / limit if limit > 20 else 0] | max %}
           {% endfor %}
           {{ [used.most, 100] | min | round(1) }}
-      - name: Модель в Ollama
+      - name: Ollama model
         unique_id: echo_ollama_model
         default_entity_id: sensor.echo_ollama_model
         icon: mdi:head-cog
         availability: "{{ is_state_attr('sensor.echo_server_status', 'ollama', true) }}"
-        state: "{{ (state_attr('sensor.echo_server_status', 'ollama_models') or [{'name': 'Спить'}])[0].name }}"
-      - name: Швидкість Ollama
+        state: "{{ (state_attr('sensor.echo_server_status', 'ollama_models') or [{'name': 'Спить' if is_state('input_select.echo_language', 'Українська') else 'Asleep'}])[0].name }}"
+      - name: Ollama speed
         unique_id: echo_ollama_speed
         default_entity_id: sensor.echo_ollama_speed
         icon: mdi:speedometer
-        unit_of_measurement: ток/с
+        unit_of_measurement: tok/s
         availability: "{{ (state_attr('sensor.echo_ollama_requests', 'last') or {}).get('tokens_per_second') is not none }}"
         state: "{{ state_attr('sensor.echo_ollama_requests', 'last').tokens_per_second }}"
-      - name: Остання копія
+      - name: Last backup
         unique_id: echo_backup_time
         default_entity_id: sensor.echo_backup_time
         device_class: timestamp
         availability: "{{ state_attr('sensor.echo_server_status', 'backup_time') is not none }}"
         state: "{{ state_attr('sensor.echo_server_status', 'backup_time') | as_datetime }}"
-      - name: Активні таймери
+      - name: Active timers
         unique_id: echo_timers
         default_entity_id: sensor.echo_timers
         icon: mdi:timer-outline
         state: "{{ state_attr('script.run_timer', 'current') | int(0) }}"
-      - name: Вхід YouTube Music
+      - name: YouTube Music sign-in
         unique_id: echo_youtube
         default_entity_id: sensor.echo_youtube
         icon: >-
           {{ {'ok': 'mdi:check-circle', 'expired': 'mdi:cookie-alert', 'blocked': 'mdi:cancel'}.get(state_attr('sensor.echo_server_status', 'youtube'), 'mdi:help-circle') }}
         state: >-
-          {{ {'ok': 'Працює', 'expired': 'Потрібні нові cookie', 'blocked': 'YouTube не віддає звук'}.get(state_attr('sensor.echo_server_status', 'youtube'), 'Невідомо') }}
+          {% set youtube = state_attr('sensor.echo_server_status', 'youtube') %}
+          {% if is_state('input_select.echo_language', 'Українська') %}
+          {{ {'ok': 'Працює', 'expired': 'Потрібні нові cookie', 'blocked': 'YouTube не віддає звук'}.get(youtube, 'Невідомо') }}
+          {% else %}
+          {{ {'ok': 'Works', 'expired': 'New cookies needed', 'blocked': 'YouTube gives no sound'}.get(youtube, 'Not known') }}
+          {% endif %}
 
       # The sensor of the chain of agents that Entity Fallback makes. Its name differs between homes
       - name: Echo agents
@@ -166,13 +172,13 @@ template:
           {{ (expand(integration_entities('entity_fallback')) | selectattr('domain', 'eq', 'sensor')
              | selectattr('attributes.primary', 'defined') | selectattr('attributes.primary', 'match', 'conversation')
              | map(attribute='entity_id') | list + ['none']) | first }}
-      - name: Останнім відповідав
+      - name: Answered last
         unique_id: echo_answered_by
         default_entity_id: sensor.echo_answered_by
         icon: mdi:head-cog-outline
         state: >-
           {% set engine = states(states('sensor.echo_agents')) if '.' in states('sensor.echo_agents') else 'unknown' %}
-          {{ 'Ще ніхто' if engine in ['unknown', 'unavailable'] else state_attr(engine, 'friendly_name') or engine }}
+          {{ ('Ще ніхто' if is_state('input_select.echo_language', 'Українська') else 'Nobody yet') if engine in ['unknown', 'unavailable'] else state_attr(engine, 'friendly_name') or engine }}
         attributes:
           # The models in the order they are asked, and why each one did not answer
           models: >-
@@ -183,6 +189,55 @@ template:
             {% endfor %}
             {{ found.list }}
 
+      # The first voice satellite that ESPHome knows, one that is on if there is any. Names differ between homes, so
+      # its other entities are found through its device
+      - name: Echo satellite
+        unique_id: echo_satellite
+        default_entity_id: sensor.echo_satellite
+        # now() looks again every minute, for an Echo that was added after the start
+        state: >-
+          {% set _ = now() %}
+          {% set all = integration_entities('esphome') | select('match', 'assist_satellite') | sort | list %}
+          {{ (all | reject('is_state', 'unavailable') | list + all + ['none']) | first }}
+        attributes:
+          entities: >-
+            {% set _ = now() %}
+            {% set all = integration_entities('esphome') | select('match', 'assist_satellite') | sort | list %}
+            {{ device_entities(device_id((all | reject('is_state', 'unavailable') | list + all) | first)) if all else [] }}
+      - name: Speaker
+        unique_id: echo_speaker
+        default_entity_id: sensor.echo_speaker
+        icon: mdi:speaker
+        availability: "{{ '.' in states('sensor.echo_satellite') }}"
+        state: >-
+          {% set satellite = states('sensor.echo_satellite') %}
+          {% set state = states(satellite) if '.' in satellite else none %}
+          {% if is_state('input_select.echo_language', 'Українська') %}
+          {{ {'idle': 'Готова', 'listening': 'Слухає', 'processing': 'Думає', 'responding': 'Говорить'}.get(state, 'Вимкнена') }}
+          {% else %}
+          {{ {'idle': 'Ready', 'listening': 'Listening', 'processing': 'Thinking', 'responding': 'Speaking'}.get(state, 'Off') }}
+          {% endif %}
+        attributes:
+          volume: >-
+            {% set player = (state_attr('sensor.echo_satellite', 'entities') or []) | select('match', 'media_player') | first | default(none) %}
+            {% set level = state_attr(player, 'volume_level') if player else none %}
+            {{ (level * 100) | round | int if level is number else none }}
+          muted: "{{ (state_attr('sensor.echo_satellite', 'entities') or []) | select('match', 'switch.*_mute$') | select('is_state', 'on') | list | count > 0 }}"
+          version: >-
+            {% set update = (state_attr('sensor.echo_satellite', 'entities') or []) | select('match', 'update') | first | default(none) %}
+            {{ state_attr(update, 'installed_version') if update else none }}
+          new_version: >-
+            {% set update = (state_attr('sensor.echo_satellite', 'entities') or []) | select('match', 'update') | select('is_state', 'on') | first | default(none) %}
+            {{ state_attr(update, 'latest_version') if update else none }}
+          address: "{{ (state_attr('sensor.echo_satellite', 'entities') or []) | select('search', '_web_ui_address$') | map('states') | select('match', 'http') | first | default(none) }}"
+      - name: Speaker on since
+        unique_id: echo_speaker_since
+        default_entity_id: sensor.echo_speaker_since
+        icon: mdi:clock-start
+        device_class: timestamp
+        availability: "{{ state_attr('sensor.echo_server_status', 'speaker_since') is not none and is_state('binary_sensor.echo_speaker', 'on') }}"
+        state: "{{ state_attr('sensor.echo_server_status', 'speaker_since') | as_datetime }}"
+
       # Only wakes up media_player.echo_player: see there
       - name: Echo player updated
         unique_id: echo_player_updated
@@ -190,25 +245,31 @@ template:
         state: "{% set p = states[state_attr('media_player.echo_player', 'active_child') or 'media_player.none'] %}{{ p.last_updated if p else 'none' }}"
 
   - binary_sensor:
-      - name: Голос (HolosTTS)
+      - name: Speaker
+        unique_id: echo_speaker_online
+        default_entity_id: binary_sensor.echo_speaker
+        device_class: connectivity
+        availability: "{{ '.' in states('sensor.echo_satellite') }}"
+        state: "{{ not is_state(states('sensor.echo_satellite'), 'unavailable') }}"
+      - name: Voice (HolosTTS)
         unique_id: echo_voice
         default_entity_id: binary_sensor.echo_voice
         device_class: connectivity
         availability: "{{ state_attr('sensor.echo_server_status', 'voice') is not none }}"
         state: "{{ state_attr('sensor.echo_server_status', 'voice') }}"
-      - name: Запасний голос (Piper)
+      - name: Spare voice (Piper)
         unique_id: echo_piper
         default_entity_id: binary_sensor.echo_piper
         device_class: connectivity
         availability: "{{ state_attr('sensor.echo_server_status', 'piper') is not none }}"
         state: "{{ state_attr('sensor.echo_server_status', 'piper') }}"
-      - name: Запасний слух (Parakeet)
+      - name: Spare speech recognition (Parakeet)
         unique_id: echo_speech
         default_entity_id: binary_sensor.echo_speech
         device_class: connectivity
         availability: "{{ state_attr('sensor.echo_server_status', 'speech') is not none }}"
         state: "{{ state_attr('sensor.echo_server_status', 'speech') }}"
-      - name: Запасна модель (Ollama)
+      - name: Spare model (Ollama)
         unique_id: echo_ollama
         default_entity_id: binary_sensor.echo_ollama
         device_class: connectivity
@@ -220,13 +281,13 @@ template:
         device_class: connectivity
         availability: "{{ state_attr('sensor.echo_server_status', 'music_assistant') is not none }}"
         state: "{{ state_attr('sensor.echo_server_status', 'music_assistant') }}"
-      - name: Токени YouTube
+      - name: YouTube tokens
         unique_id: echo_youtube_tokens
         default_entity_id: binary_sensor.echo_youtube_tokens
         device_class: connectivity
         availability: "{{ state_attr('sensor.echo_server_status', 'youtube_tokens') is not none }}"
         state: "{{ state_attr('sensor.echo_server_status', 'youtube_tokens') }}"
-      - name: Пошук в інтернеті (SearXNG)
+      - name: Web search (SearXNG)
         unique_id: echo_search
         default_entity_id: binary_sensor.echo_search
         device_class: connectivity
@@ -239,7 +300,7 @@ template:
         device_class: connectivity
         # now() checks again every minute: after a reload of the integration nothing else would
         state: "{% set _ = now() %}{{ integration_entities('google_generative_ai_conversation') | select('match', 'conversation') | reject('is_state', 'unavailable') | list | count > 0 }}"
-      - name: Потрібна увага
+      - name: Needs attention
         unique_id: echo_problem
         default_entity_id: binary_sensor.echo_problem
         device_class: problem
@@ -262,21 +323,41 @@ media_player:
 # While it is on, Entity Fallback asks no cloud model: see LOCAL_ONLY in its chain.py
 input_boolean:
   echo_local_only:
-    name: Лише локальний ШІ
+    name: Local AI only
     icon: mdi:cloud-off-outline
 
+input_select:
+  echo_language:
+    name: Dashboard language
+    icon: mdi:translate
+    options: [English, Українська]
+
+automation:
+  - id: echo_language
+    alias: Change the dashboard's language
+    triggers:
+      - trigger: state
+        entity_id: input_select.echo_language
+        not_from: [unknown, unavailable]
+    actions:
+      - action: shell_command.set_language
+      # An open dashboard then offers to refresh
+      - event: lovelace_updated
+        event_data: {url_path: echo-assistant, mode: yaml}
+
 shell_command:
+  set_language: python3 /config/echo/language.py {{ 'uk' if is_state('input_select.echo_language', 'Українська') else 'en' }}
   request_backup: touch /control/backup-now
 
 script:
   backup_now:
-    alias: Зробити копію зараз
+    alias: Back up now
     icon: mdi:content-save
     sequence:
       - action: shell_command.request_backup
 
   say_to_assistant:
-    alias: Виконати команду
+    alias: Run a command
     description: Runs a ready-made voice command from a dashboard button.
     mode: parallel
     fields:

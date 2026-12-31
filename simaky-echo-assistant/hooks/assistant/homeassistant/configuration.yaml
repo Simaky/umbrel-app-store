@@ -22,8 +22,9 @@ lovelace:
   dashboards:
     echo-assistant:
       mode: yaml
-      filename: echo/dashboard.yaml
-      title: Асистент
+      # language.py writes it from echo/dashboard.yaml
+      filename: echo_dashboard.yaml
+      title: Echo Assistant
       icon: mdi:account-voice
       show_in_sidebar: true
 

@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-echo-assistant
 category: automation
 name: Echo Assistant
-version: "2026.12.4-patch.14"
+version: "2026.12.4-patch.15"
 tagline: A Ukrainian voice assistant with music, weather, news and timers
 icon: https://raw.githubusercontent.com/Simaky/umbrel-app-store/main/simaky-echo-assistant/icon.svg
 description: >-
@@ -30,7 +30,7 @@ description: >-
   5. Optional: a spare model and speech recognition for when Gemini's free limit runs out. See the README.
 
 
-  The dashboard is called Асистент, in the Home Assistant sidebar.
+  The dashboard is called Echo Assistant, in the Home Assistant sidebar. It is in English or Ukrainian.
 
 
   Ports used on your Umbrel:
@@ -54,6 +54,11 @@ description: >-
 
   This app is not affiliated with Amazon.
 releaseNotes: |-
+  The dashboard is in English now. To switch it to Ukrainian, tap Language at the top of its first page. The assistant
+  itself still speaks Ukrainian.
+
+  The dashboard shows your Echo: whether it is on and since when, its volume, microphone and firmware.
+
   The assistant no longer stays silent when a model finds nothing useful: it is asked again for an answer.
 
   Asked about the weather at home today, tomorrow or the day after, the assistant answers at once, without a model.
@@ -66,7 +71,7 @@ releaseNotes: |-
   The numbers of requests and tokens start from zero with this update. Google doesn't say what is left of the limit,
   so the app counts it itself.
 
-  A new switch, "Лише локальний ШІ", keeps all requests away from cloud models: only the ones on your Umbrel answer.
+  A new switch, "Local only", keeps all requests away from cloud models: only the ones on your Umbrel answer.
   Entity Fallback can have any number of models. Put free Gemini models first and Ollama last.
 
   Two themes are included, Catppuccin and Graphite. Choose one in your Home Assistant profile.

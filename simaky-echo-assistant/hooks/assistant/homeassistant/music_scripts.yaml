@@ -1,7 +1,7 @@
 # Scripts behind the music voice commands. Used by music_intents.yaml.
 
 music_find_and_play:
-  alias: Знайти і ввімкнути музику
+  alias: Find and play music
   # Gemini reads this description and the field descriptions when it uses the script as a tool
   description: >-
     Finds music on YouTube Music by its exact name and plays the first result on the speaker. Use it when the user names
@@ -57,7 +57,7 @@ music_find_and_play:
       response_variable: result
 
 music_start:
-  alias: Запустити музику
+  alias: Start music
   description: Plays one item now. With radio, similar songs are added to the queue after it starts.
   mode: restart
   fields:
@@ -85,7 +85,7 @@ music_start:
 # The scripts below are tools for Gemini: with them it can handle requests that have no ready-made sentence.
 
 music_search:
-  alias: Пошук музики
+  alias: Search for music
   description: >-
     Searches YouTube Music, or the user's own library, and returns items with name, artists and uri without playing them.
     Use it to choose between results or to collect several songs, then pass the uris to music_play_uris.
@@ -133,7 +133,7 @@ music_search:
       response_variable: result
 
 music_play_uris:
-  alias: Відтворити знайдене
+  alias: Play what was found
   description: Plays one or more uris returned by music_search, or adds them to the queue.
   mode: queued
   fields:
@@ -155,7 +155,7 @@ music_play_uris:
         enqueue: "{{ enqueue | default('replace') }}"
 
 music_control:
-  alias: Керування музикою
+  alias: Control music
   description: Controls the music that is already playing on the speaker.
   mode: queued
   fields:
@@ -189,7 +189,7 @@ music_control:
       data: "{{ calls[command][1] }}"
 
 music_status:
-  alias: Що грає
+  alias: What is playing
   description: Returns the current song, its position in seconds, the next song, volume, shuffle and repeat.
   mode: parallel
   variables:

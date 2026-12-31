@@ -35,7 +35,7 @@ rest_command:
 
 script:
   weather_forecast:
-    alias: Прогноз погоди
+    alias: Weather forecast
     description: >-
       Returns the weather forecast at home, or in any town in the world when place is given. Use it for any question
       about the weather in another place and about future weather at home.
@@ -110,7 +110,7 @@ script:
         response_variable: result
 
   news_search:
-    alias: Новини
+    alias: News
     description: >-
       Returns fresh news headlines from the internet with source and time. Use it for news and for recent events,
       politics and sport results. Headlines only, so do not add details that are not in them.
@@ -136,7 +136,7 @@ script:
         response_variable: result
 
   wikipedia_lookup:
-    alias: Вікіпедія
+    alias: Wikipedia
     description: Returns the start of matching Ukrainian Wikipedia articles. Use it to check facts about people, places, history, science and culture.
     mode: parallel
     fields:
@@ -160,7 +160,7 @@ script:
         response_variable: result
 
   web_search:
-    alias: Пошук в інтернеті
+    alias: Web search
     description: >-
       Searches the internet and returns short pieces of web pages. What you remember is out of date, so always search
       before you answer about anything that changes and that no other tool covers: prices, release dates of games and
@@ -197,7 +197,7 @@ script:
         response_variable: result
 
   exchange_rate:
-    alias: Курс валют
+    alias: Exchange rates
     description: Returns the official National Bank of Ukraine rate of a currency in hryvnias. It is not the cash rate at exchange offices.
     mode: parallel
     fields:
@@ -218,7 +218,7 @@ script:
         response_variable: result
 
   start_timer:
-    alias: Поставити таймер
+    alias: Start a timer
     description: >-
       Starts a timer. When it ends, it is announced on the speaker, or the music is paused.
       Use it for timers, for reminders after some time, and for "turn the music off in half an hour".
@@ -247,7 +247,7 @@ script:
             then: "{{ then | default('announce') }}"
 
   cancel_timers:
-    alias: Скасувати таймери
+    alias: Cancel timers
     description: Cancels all running timers.
     mode: single
     sequence:
@@ -261,7 +261,7 @@ script:
         response_variable: result
 
   run_timer:
-    alias: Таймер у фоні
+    alias: Timer in the background
     description: Internal, started by start_timer.
     mode: parallel
     max: 20

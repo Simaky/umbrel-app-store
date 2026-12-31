@@ -10,6 +10,9 @@ import sys
 import tarfile
 from pathlib import Path
 
+sys.path.append(str(Path(__file__).parent / "homeassistant"))
+from language import write_dashboard  # noqa: E402
+
 RESTORED = ("homeassistant", "music-assistant")
 
 
@@ -52,6 +55,7 @@ def configure(data: Path, source: Path) -> None:
     if target.exists() and target.read_bytes() != wanted:
         target.replace(config / "configuration.yaml.old")
     target.write_bytes(wanted)
+    write_dashboard(source / "homeassistant", config)
     # The key only signs links inside SearXNG, so every start can have a new one
     settings = (source / "searxng/settings.yml").read_text(encoding="utf-8")
     (data / "searxng/settings.yml").write_text(settings.replace("ultrasecretkey", secrets.token_hex(32)), encoding="utf-8")

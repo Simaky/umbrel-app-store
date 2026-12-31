@@ -1,5 +1,6 @@
+# language.py keeps one of the two languages in every pair of double brackets
 views:
-  - title: Дім
+  - title: [[Home|Дім]]
     path: home
     icon: mdi:home
     type: sections
@@ -13,29 +14,39 @@ views:
         text_only: true
         content: >-
           {% set hour = now().hour %}
+          {% if [[false|true]] %}
           # {{ 'Доброї ночі' if hour < 5 else 'Доброго ранку' if hour < 11 else 'Доброго дня' if hour < 18 else 'Доброго вечора' }}
 
           {{ ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота', 'Неділя'][now().weekday()] }},
           {{ now().day }} {{ ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'][now().month - 1] }}
+          {% else %}
+          # {{ 'Good night' if hour < 5 else 'Good morning' if hour < 11 else 'Good afternoon' if hour < 18 else 'Good evening' }}
+
+          {{ now().strftime('%A, %-d %B') }}
+          {% endif %}
     badges:
       - type: entity
         entity: binary_sensor.echo_problem
-        name: Стан
+        name: [[Status|Стан]]
         show_name: true
         tap_action: {action: navigate, navigation_path: /echo-assistant/server}
       - type: entity
         entity: sensor.echo_timers
-        name: Таймери
+        name: [[Timers|Таймери]]
         show_name: true
       - type: entity
         entity: sensor.echo_backup_time
-        name: Копія
+        name: [[Backup|Копія]]
+        show_name: true
+      - type: entity
+        entity: input_select.echo_language
+        name: [[Language|Мова]]
         show_name: true
     sections:
       - type: grid
         cards:
           - type: heading
-            heading: Музика
+            heading: [[Music|Музика]]
             icon: mdi:music
             tap_action: {action: none}
           - type: media-control
@@ -43,65 +54,66 @@ views:
             grid_options: {columns: full}
           - type: tile
             entity: media_player.echo_player
-            name: Гучність
+            name: [[Volume|Гучність]]
             icon: mdi:volume-high
             hide_state: true
             features: [{type: media-player-volume-slider}]
             features_position: inline
             grid_options: {columns: full}
           - type: button
-            name: Улюблене
+            name: [[Favorites|Улюблене]]
             icon: mdi:heart
             grid_options: &third {columns: 4, rows: 2}
             tap_action: {action: perform-action, perform_action: script.say_to_assistant, data: {text: Увімкни улюблену музику}}
           - type: button
-            name: Щось схоже
+            name: [[Something similar|Щось схоже]]
             icon: mdi:radio-tower
             grid_options: *third
             tap_action: {action: perform-action, perform_action: script.say_to_assistant, data: {text: Увімкни щось схоже}}
           - type: button
-            name: Перемішати
+            name: [[Shuffle|Перемішати]]
             icon: mdi:shuffle-variant
             grid_options: *third
             tap_action: {action: perform-action, perform_action: script.say_to_assistant, data: {text: Перемішай}}
       - type: grid
         cards:
           - type: heading
-            heading: Асистент
+            heading: [[Assistant|Асистент]]
             icon: mdi:account-voice
+          - {type: tile, entity: sensor.echo_speaker, name: Echo, color: cyan, tap_action: &to_server {action: navigate, navigation_path: /echo-assistant/server}, grid_options: &full {columns: full}, visibility: &speaker [{condition: state, entity: sensor.echo_speaker, state_not: [unavailable, unknown]}]}
           - type: button
-            name: Поговорити
+            name: [[Talk|Поговорити]]
             icon: mdi:microphone-message
             grid_options: {columns: full, rows: 3}
             tap_action: {action: assist, pipeline_id: preferred, start_listening: true}
           - type: heading
-            heading: Таймери
+            heading: [[Timers|Таймери]]
             icon: mdi:timer-outline
             badges: [{type: entity, entity: sensor.echo_timers}]
           - type: button
-            name: 5 хв
+            name: [[5 min|5 хв]]
             icon: mdi:timer-plus-outline
             grid_options: &quarter {columns: 3, rows: 2}
             tap_action: {action: perform-action, perform_action: script.start_timer, data: {seconds: 300}}
           - type: button
-            name: 15 хв
+            name: [[15 min|15 хв]]
             icon: mdi:timer-plus-outline
             grid_options: *quarter
             tap_action: {action: perform-action, perform_action: script.start_timer, data: {seconds: 900}}
           - type: button
-            name: 30 хв
+            name: [[30 min|30 хв]]
             icon: mdi:timer-plus-outline
             grid_options: *quarter
             tap_action: {action: perform-action, perform_action: script.start_timer, data: {seconds: 1800}}
           - type: button
-            name: Скасувати
+            name: [[Cancel|Скасувати]]
             icon: mdi:timer-off-outline
             grid_options: *quarter
             tap_action: {action: perform-action, perform_action: script.cancel_timers}
       - type: grid
         cards:
           - type: heading
-            heading: Погода
+            heading: [[Weather|Погода]]
             icon: mdi:weather-partly-cloudy
           - type: weather-forecast
             entity: weather.home
@@ -110,13 +122,13 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Штучний інтелект
+            heading: [[Artificial intelligence|Штучний інтелект]]
             icon: mdi:creation
             tap_action: &to_ai {action: navigate, navigation_path: /echo-assistant/ai}
           - &local
             type: tile
             entity: input_boolean.echo_local_only
-            name: Лише локально
+            name: [[Local only|Лише локально]]
             color: purple
             features: [{type: toggle}]
             features_position: inline
@@ -124,26 +136,26 @@ views:
             grid_options: {columns: full}
           - type: tile
             entity: sensor.echo_gemini_limit
-            name: Gemini, денний ліміт
+            name: [[Gemini, daily limit|Gemini, денний ліміт]]
             icon: mdi:creation
             color: blue
             features: [&bar {type: bar-gauge, min: 0, max: 100, segments: [{from: 0, color: var(--green-color)}, {from: 75, color: var(--amber-color)}, {from: 90, color: var(--red-color)}]}]
             tap_action: *to_ai
-            grid_options: &full {columns: full}
-          - {type: tile, entity: sensor.echo_answered_by, tap_action: *to_ai, grid_options: *full}
-          - {type: tile, entity: sensor.echo_ollama_model, name: Локальна модель, color: purple, tap_action: *to_ai, grid_options: *full}
+            grid_options: *full
+          - {type: tile, entity: sensor.echo_answered_by, name: [[Answered last|Останнім відповідав]], tap_action: *to_ai, grid_options: *full}
+          - {type: tile, entity: sensor.echo_ollama_model, name: [[Local model|Локальна модель]], color: purple, tap_action: *to_ai, grid_options: *full}
       - type: grid
         cards:
           - type: heading
-            heading: Сервер
+            heading: [[Server|Сервер]]
             icon: mdi:server
-            tap_action: &to_server {action: navigate, navigation_path: /echo-assistant/server}
-          - {type: tile, entity: sensor.echo_load, name: Процесор, icon: mdi:chip, color: blue, features: [*bar], tap_action: *to_server}
-          - {type: tile, entity: sensor.echo_memory, name: Памʼять, icon: mdi:memory, color: blue, features: [*bar], tap_action: *to_server}
-          - {type: tile, entity: sensor.echo_disk, name: Диск, icon: mdi:harddisk, color: blue, features: [*bar], tap_action: *to_server}
-          - {type: tile, entity: sensor.echo_gpu_memory, name: Памʼять GPU, color: blue, features: [*bar], tap_action: *to_server, visibility: &gpu [{condition: state, entity: sensor.echo_gpu, state_not: [unavailable, unknown]}]}
+            tap_action: *to_server
+          - {type: tile, entity: sensor.echo_load, name: [[Processor|Процесор]], icon: mdi:chip, color: blue, features: [*bar], tap_action: *to_server}
+          - {type: tile, entity: sensor.echo_memory, name: [[Memory|Памʼять]], icon: mdi:memory, color: blue, features: [*bar], tap_action: *to_server}
+          - {type: tile, entity: sensor.echo_disk, name: [[Disk|Диск]], icon: mdi:harddisk, color: blue, features: [*bar], tap_action: *to_server}
+          - {type: tile, entity: sensor.echo_gpu_memory, name: [[GPU memory|Памʼять GPU]], color: blue, features: [*bar], tap_action: *to_server, visibility: &gpu [{condition: state, entity: sensor.echo_gpu, state_not: [unavailable, unknown]}]}
 
-  - title: ШІ
+  - title: [[AI|ШІ]]
     path: ai
     icon: mdi:creation
     type: sections
@@ -157,13 +169,13 @@ views:
             badges: [{type: entity, entity: binary_sensor.echo_gemini}]
           - type: tile
             entity: sensor.echo_gemini_limit
-            name: Використано за день
+            name: [[Used today|Використано за день]]
             icon: mdi:speedometer
             color: blue
             features: [*bar]
             grid_options: *full
-          - {type: tile, entity: sensor.echo_gemini_requests, name: Запити, color: blue, features: [&trend {type: trend-graph, hours_to_show: 24}]}
-          - {type: tile, entity: sensor.echo_gemini_tokens, name: Токени, color: blue, features: [*trend]}
+          - {type: tile, entity: sensor.echo_gemini_requests, name: [[Requests|Запити]], color: blue, features: [&trend {type: trend-graph, hours_to_show: 24}]}
+          - {type: tile, entity: sensor.echo_gemini_tokens, name: [[Tokens|Токени]], color: blue, features: [*trend]}
           - type: markdown
             grid_options: *full
             content: |-
@@ -173,19 +185,19 @@ views:
               {% set limits = state_attr(e, 'limits') or {} %}
               {% set last = state_attr(e, 'last') or {} %}
               {% if models %}
-              | Модель | Запити | Прочитала | Написала |
+              | [[Model|Модель]] | [[Requests|Запити]] | [[Read|Прочитала]] | [[Wrote|Написала]] |
               |:--|--:|--:|--:|
               {%- for model, c in models.items() %}
               | {{ model | replace('models/', '') | replace('gemini-', '') }} | {{ c.requests }} / {{ limits.get(model, 500 if model is search('gemini-3.*lite') else 20) }} | {{ n(c.input_tokens) }} | {{ n(c.output_tokens) }} |
               {%- endfor %}
               {% else %}
-              Сьогодні ще не було запитів.
+              [[No requests yet today.|Сьогодні ще не було запитів.]]
               {% endif %}
 
-              {% if last.seconds is defined %}Остання відповідь о {{ as_timestamp(last.at) | timestamp_custom('%H:%M') }}, за **{{ last.seconds }} с**.{% endif %}
-              Лічильник обнулиться о {{ as_timestamp(state_attr(e, 'resets_at'), 0) | timestamp_custom('%H:%M') }}.
+              {% if last.seconds is defined %}[[Last answer at|Остання відповідь о]] {{ as_timestamp(last.at) | timestamp_custom('%H:%M') }}, [[in|за]] **{{ last.seconds }} [[s|с]]**.{% endif %}
+              [[The counter starts from zero at|Лічильник обнулиться о]] {{ as_timestamp(state_attr(e, 'resets_at'), 0) | timestamp_custom('%H:%M') }}.
               {% if last.error is defined %}
-              Остання помилка {{ as_timestamp(last.error_at) | timestamp_custom('%d.%m о %H:%M') }}: {{ last.error }}
+              [[Last error|Остання помилка]] {{ as_timestamp(last.error_at) | timestamp_custom('%d.%m %H:%M') }}: {{ last.error }}
               {% endif %}
       - type: grid
         cards:
@@ -193,11 +205,11 @@ views:
             heading: Ollama
             icon: mdi:head-cog
             badges: [{type: entity, entity: binary_sensor.echo_ollama}]
-          - {type: tile, entity: sensor.echo_ollama_model, name: Модель у памʼяті, color: purple, grid_options: *full}
-          - {type: tile, entity: sensor.echo_ollama_requests, name: Запити, color: purple, features: [*trend]}
-          - {type: tile, entity: sensor.echo_ollama_tokens, name: Токени, color: purple, features: [*trend]}
-          - {type: tile, entity: sensor.echo_ollama_speed, name: Швидкість, color: purple}
-          - {type: tile, entity: sensor.echo_gpu_memory, name: Памʼять GPU, color: purple, visibility: *gpu}
+          - {type: tile, entity: sensor.echo_ollama_model, name: [[Model in memory|Модель у памʼяті]], color: purple, grid_options: *full}
+          - {type: tile, entity: sensor.echo_ollama_requests, name: [[Requests|Запити]], color: purple, features: [*trend]}
+          - {type: tile, entity: sensor.echo_ollama_tokens, name: [[Tokens|Токени]], color: purple, features: [*trend]}
+          - {type: tile, entity: sensor.echo_ollama_speed, name: [[Speed|Швидкість]], color: purple}
+          - {type: tile, entity: sensor.echo_gpu_memory, name: [[GPU memory|Памʼять GPU]], color: purple, visibility: *gpu}
           - type: markdown
             grid_options: *full
             content: >-
@@ -206,23 +218,23 @@ views:
               {% set tokens = states.sensor.echo_ollama_tokens %}
               {% set last = state_attr('sensor.echo_ollama_requests', 'last') or {} %}
               {% for m in state_attr(s, 'ollama_models') or [] %}
-              **{{ m.name }}**: {{ m.size }} параметрів, {{ m.quantization }}, {{ m.memory_gb }} ГБ, {{ m.on_gpu_percent }}% на відеокарті, контекст {{ n(m.context) }} токенів.
+              **{{ m.name }}**: {{ m.size }} [[parameters|параметрів]], {{ m.quantization }}, {{ m.memory_gb }} [[GB|ГБ]], {{ m.on_gpu_percent }}% [[on the graphics card, context of|на відеокарті, контекст]] {{ n(m.context) }} [[tokens|токенів]].
 
-              {% else %}Моделі зараз немає в памʼяті. Вона завантажиться з першим запитом.
+              {% else %}[[No model is in memory now. It loads with the first request.|Моделі зараз немає в памʼяті. Вона завантажиться з першим запитом.]]
 
               {% endfor %}
-              {% if tokens %}Сьогодні прочитала {{ n(tokens.attributes.input_tokens) }} токенів, написала {{ n(tokens.attributes.output_tokens) }}.{% endif %}
+              {% if tokens %}[[Tokens read today:|Сьогодні прочитала токенів:]] {{ n(tokens.attributes.input_tokens) }}, [[written:|написала:]] {{ n(tokens.attributes.output_tokens) }}.{% endif %}
 
-              {% if last.seconds is defined %}Остання відповідь о {{ as_timestamp(last.at) | timestamp_custom('%H:%M') }}, за **{{ last.seconds }} с**.{% endif %}
+              {% if last.seconds is defined %}[[Last answer at|Остання відповідь о]] {{ as_timestamp(last.at) | timestamp_custom('%H:%M') }}, [[in|за]] **{{ last.seconds }} [[s|с]]**.{% endif %}
 
               Ollama {{ state_attr(s, 'ollama_version') or '' }}
       - type: grid
         cards:
           - type: heading
-            heading: Хто відповідає
+            heading: [[Who answers|Хто відповідає]]
             icon: mdi:swap-vertical
           - *local
-          - {type: tile, entity: sensor.echo_answered_by, grid_options: *full}
+          - {type: tile, entity: sensor.echo_answered_by, name: [[Answered last|Останнім відповідав]], grid_options: *full}
           - type: markdown
             show_empty: false
             grid_options: *full
@@ -232,7 +244,7 @@ views:
               {{ loop.index }}. {{ '⚠️' if model.error else '✅' }} {{ model.name }}{% if model.error %}: {{ model.error[:160] }}{% endif %}
               {% endfor %}
           - type: statistics-graph
-            title: Запити за днями
+            title: [[Requests by day|Запити за днями]]
             entities:
               - {entity: sensor.echo_gemini_requests, name: Gemini, color: "#2a78d6"}
               - {entity: sensor.echo_ollama_requests, name: Ollama, color: "#4a3aa7"}
@@ -242,71 +254,98 @@ views:
             stat_types: [change]
             grid_options: *full
 
-  - title: Сервер
+  - title: [[Server|Сервер]]
     path: server
     icon: mdi:server
     type: sections
     max_columns: 3
     sections:
       - type: grid
+        visibility: *speaker
         cards:
           - type: heading
-            heading: Навантаження
+            heading: [[Speaker|Колонка]]
+            icon: mdi:speaker
+          - {type: tile, entity: sensor.echo_speaker, name: Echo, color: cyan, grid_options: *full}
+          - {type: tile, entity: sensor.echo_speaker_since, name: [[On since|Увімкнена]], color: cyan, grid_options: *full}
+          - type: markdown
+            show_empty: false
+            grid_options: *full
+            content: >-
+              {% set e = 'sensor.echo_speaker' %}
+              {% if is_state('binary_sensor.echo_speaker', 'on') %}
+              [[Volume|Гучність]]: {{ state_attr(e, 'volume') if state_attr(e, 'volume') is not none else '?' }}%.
+              {% if state_attr(e, 'muted') %}⚠️ [[The microphone is off.|Мікрофон вимкнено.]]{% endif %}
+
+              {% if state_attr(e, 'version') %}[[Firmware|Прошивка]] {{ state_attr(e, 'version') }}{% if state_attr(e, 'new_version') %}, [[there is a newer one|є новіша]]: {{ state_attr(e, 'new_version') }}{% endif %}.{% endif %}
+
+              {% if state_attr(e, 'address') %}[ [[Speaker settings|Налаштування колонки]] ]({{ state_attr(e, 'address') }}){% endif %}
+              {% endif %}
+          - type: history-graph
+            title: [[Last 24 hours|Остання доба]]
+            hours_to_show: 24
+            entities: [{entity: binary_sensor.echo_speaker, name: Echo}]
+            grid_options: *full
+      - type: grid
+        cards:
+          - type: heading
+            heading: [[Load|Навантаження]]
             icon: mdi:chip
-          - {type: tile, entity: sensor.echo_load, name: Процесор, icon: mdi:chip, color: blue, features: [*trend]}
-          - {type: tile, entity: sensor.echo_cpu_temperature, name: Температура, color: orange, features: [*trend]}
-          - {type: tile, entity: sensor.echo_memory, name: Памʼять, icon: mdi:memory, color: blue, features: [*bar]}
-          - {type: tile, entity: sensor.echo_disk, name: Диск, icon: mdi:harddisk, color: blue, features: [*bar]}
+          - {type: tile, entity: sensor.echo_load, name: [[Processor|Процесор]], icon: mdi:chip, color: blue, features: [*trend]}
+          - {type: tile, entity: sensor.echo_cpu_temperature, name: [[Temperature|Температура]], color: orange, features: [*trend]}
+          - {type: tile, entity: sensor.echo_memory, name: [[Memory|Памʼять]], icon: mdi:memory, color: blue, features: [*bar]}
+          - {type: tile, entity: sensor.echo_disk, name: [[Disk|Диск]], icon: mdi:harddisk, color: blue, features: [*bar]}
           - type: markdown
             grid_options: *full
             content: >-
               {% set s = 'sensor.echo_server_status' %}
-              Памʼять: {{ state_attr(s, 'memory_used_gb') }} з {{ state_attr(s, 'memory_total_gb') }} ГБ.
-              Вільно на диску: {{ state_attr(s, 'disk_free_gb') }} ГБ.
-          - {type: tile, entity: sensor.echo_started, name: Працює, grid_options: *full}
+              [[Memory|Памʼять]]: {{ state_attr(s, 'memory_used_gb') }} [[of|з]] {{ state_attr(s, 'memory_total_gb') }} [[GB|ГБ]].
+              [[Free on the disk|Вільно на диску]]: {{ state_attr(s, 'disk_free_gb') }} [[GB|ГБ]].
+          - {type: tile, entity: sensor.echo_started, name: [[Running since|Працює]], grid_options: *full}
           - type: heading
-            heading: Відеокарта
+            heading: [[Graphics card|Відеокарта]]
             icon: mdi:expansion-card
             visibility: *gpu
-          - {type: tile, entity: sensor.echo_gpu, name: Навантаження, color: purple, features: [*trend], visibility: *gpu}
-          - {type: tile, entity: sensor.echo_gpu_temperature, name: Температура, color: orange, features: [*trend], visibility: *gpu}
+          - {type: tile, entity: sensor.echo_gpu, name: [[Load|Навантаження]], color: purple, features: [*trend], visibility: *gpu}
+          - {type: tile, entity: sensor.echo_gpu_temperature, name: [[Temperature|Температура]], color: orange, features: [*trend], visibility: *gpu}
           - type: markdown
             visibility: *gpu
             grid_options: *full
             content: >-
               {% set g = state_attr('sensor.echo_server_status', 'gpu') or {} %}
-              **{{ g.name }}**: памʼять {{ g.memory_used_mb }} з {{ g.memory_total_mb }} МБ, {{ g.power }} Вт.
+              **{{ g.name }}**: [[memory|памʼять]] {{ g.memory_used_mb }} [[of|з]] {{ g.memory_total_mb }} [[MB|МБ]], {{ g.power }} [[W|Вт]].
       - type: grid
         cards:
           - type: heading
-            heading: Сервіси
+            heading: [[Services|Сервіси]]
             icon: mdi:check-network
           - {type: tile, entity: binary_sensor.echo_gemini, icon: mdi:creation, color: green}
-          - {type: tile, entity: binary_sensor.echo_voice, name: Голос, icon: mdi:account-voice, color: green}
-          - {type: tile, entity: binary_sensor.echo_piper, name: Запасний голос, icon: mdi:account-voice-off, color: green}
-          - {type: tile, entity: binary_sensor.echo_speech, name: Запасний слух, icon: mdi:ear-hearing, color: green}
+          - {type: tile, entity: binary_sensor.echo_voice, name: [[Voice|Голос]], icon: mdi:account-voice, color: green}
+          - {type: tile, entity: binary_sensor.echo_piper, name: [[Spare voice|Запасний голос]], icon: mdi:account-voice-off, color: green}
+          - {type: tile, entity: binary_sensor.echo_speech, name: [[Spare speech recognition|Запасний слух]], icon: mdi:ear-hearing, color: green}
           - {type: tile, entity: binary_sensor.echo_ollama, name: Ollama, icon: mdi:head-cog, color: green}
           - {type: tile, entity: binary_sensor.echo_music_assistant, icon: mdi:music-box, color: green}
-          - {type: tile, entity: binary_sensor.echo_youtube_tokens, name: Токени YouTube, icon: mdi:key-variant, color: green}
-          - {type: tile, entity: binary_sensor.echo_search, name: Пошук, icon: mdi:web, color: green}
+          - {type: tile, entity: binary_sensor.echo_youtube_tokens, name: [[YouTube tokens|Токени YouTube]], icon: mdi:key-variant, color: green}
+          - {type: tile, entity: binary_sensor.echo_search, name: [[Search|Пошук]], icon: mdi:web, color: green}
           - type: tile
             entity: sensor.echo_youtube
+            name: [[YouTube Music sign-in|Вхід YouTube Music]]
             grid_options: {columns: full}
           - type: markdown
             visibility:
-              - {condition: state, entity: sensor.echo_youtube, state: Потрібні нові cookie}
+              - {condition: state, entity: sensor.echo_youtube, state: [New cookies needed, Потрібні нові cookie]}
             content: >-
-              Вхід YouTube Music застарів. Відкрий Music Assistant, **Settings → Music providers → YouTube Music**
-              і встав свіжі cookie.
+              [[The YouTube Music sign-in has expired. Open|Вхід YouTube Music застарів. Відкрий]] Music Assistant, **Settings → Music providers → YouTube Music**
+              [[and paste fresh cookies.|і встав свіжі cookie.]]
             grid_options: {columns: full}
       - type: grid
         cards:
           - type: heading
-            heading: Резервна копія
+            heading: [[Backup|Резервна копія]]
             icon: mdi:backup-restore
-          - {type: tile, entity: sensor.echo_backup_time, icon: mdi:clock-check-outline, grid_options: {columns: full}}
+          - {type: tile, entity: sensor.echo_backup_time, name: [[Last backup|Остання копія]], icon: mdi:clock-check-outline, grid_options: {columns: full}}
           - type: button
-            name: Зробити копію зараз
+            name: [[Back up now|Зробити копію зараз]]
             icon: mdi:content-save
             grid_options: {columns: full, rows: 2}
             tap_action: {action: perform-action, perform_action: script.backup_now}

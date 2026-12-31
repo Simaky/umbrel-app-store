@@ -1,7 +1,10 @@
 """Prints the server's state as JSON for packages/dashboard.yaml: status.json from backup.py, the graphics card,
-the models that Ollama holds in memory, and which containers answer."""
+the models that Ollama holds in memory, which containers answer, and since when the speaker is on.
+
+Usage: status.py [address of the speaker's settings page]"""
 import json
 import socket
+import sys
 import time
 from pathlib import Path
 from urllib.request import urlopen
@@ -54,6 +57,26 @@ def ollama() -> dict:
     return {"ollama": True, "ollama_version": version, "ollama_models": models}
 
 
+def speaker_since(address: str) -> dict:
+    """An Echo with hassmic does not tell how long it is on, but the id in its answer is new at every start."""
+    try:
+        with urlopen(f"{address}/api/hello", timeout=2) as reply:
+            start = json.load(reply)["start"]
+    except (OSError, ValueError, KeyError):
+        return {}
+    file = CONTROL / "speaker.json"
+    try:
+        seen = json.loads(file.read_text())
+    except (OSError, ValueError):
+        seen = {}
+    if seen.get("start") != start:
+        seen = {"start": start, "since": int(time.time())}
+        file.write_text(json.dumps(seen))
+    return {"speaker_since": seen["since"]}
+
+
 # A file on the server writes gpu.json, see the README. Without it the dashboard has no graphics card
 status = read("status.json") | {"gpu": read("gpu.json") or None} | ollama()
+if sys.argv[1:] and sys.argv[1].startswith("http://"):
+    status |= speaker_since(sys.argv[1])
 print(json.dumps(status | {name: answers(address) for name, address in SERVICES.items()}))

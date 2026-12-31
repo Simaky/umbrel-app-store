@@ -86,7 +86,7 @@ class UsageSensor(SensorEntity):
         self._kind = kind
         self.entity_id = f"sensor.echo_{key}_{kind}"
         self._attr_unique_id = f"echo_{key}_{kind}"
-        self._attr_name = f"{name}: {'запити' if kind == 'requests' else 'токени'} сьогодні"
+        self._attr_name = f"{name} {kind} today"
         self._attr_icon = "mdi:message-processing-outline" if kind == "requests" else "mdi:counter"
 
     @property
