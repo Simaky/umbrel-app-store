@@ -5,6 +5,10 @@ default_config:
 homeassistant:
   packages: !include_dir_named echo/packages
 
+# Choose one in your Home Assistant profile
+frontend:
+  themes: !include_dir_merge_named echo/themes
+
 http:
   # People who publish Home Assistant through a proxy on this Umbrel, such as Newt
   use_x_forwarded_for: true

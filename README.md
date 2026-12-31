@@ -127,6 +127,23 @@ If Gemini stays silent, choose another model in its conversation agent: turn off
 </details>
 
 <details>
+<summary><b>Dashboard: limits, tokens, graphics card and themes</b></summary>
+
+<br>
+
+- **Gemini's limit.** Google doesn't report what is left, so the app counts requests itself, from midnight in
+  California. It assumes 500 a day for each model, which is what people report for Flash-Lite. When Google refuses a
+  request, it names the real limit, and the dashboard uses that from then on. Requests made with the same key outside
+  this app are not counted. Your limits are in [AI Studio](https://aistudio.google.com/rate-limit).
+- **Themes.** Open your profile in Home Assistant and choose **Catppuccin** or **Graphite**. The **Auto** ones follow
+  the light or dark mode of your device.
+- **Graphics card.** Apps can't see it unless umbrelOS gives it to all their services, so the numbers come from
+  the server itself. For an NVIDIA card, run [`gpu-status.sh`](simaky-echo-assistant/gpu-status.sh) on your Umbrel, for
+  example from `~/umbrel/custom-hooks/pre-start`, and the card appears on the dashboard.
+
+</details>
+
+<details>
 <summary><b>Backup and restore</b></summary>
 
 <br>

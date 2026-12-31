@@ -8,7 +8,30 @@ command_line:
       scan_interval: 30
       command_timeout: 15
       value_template: "{{ 'ok' if value_json.memory_percent is defined else 'unknown' }}"
-      json_attributes: [memory_percent, load_percent, disk_free_gb, backup_time, youtube, voice, piper, speech, music_assistant, youtube_tokens, search, ollama]
+      json_attributes:
+        - memory_percent
+        - memory_used_gb
+        - memory_total_gb
+        - load_percent
+        - cpu_temperature
+        - disk_percent
+        - disk_free_gb
+        - started_at
+        - gpu
+        - backup_time
+        - youtube
+        - voice
+        - piper
+        - speech
+        - music_assistant
+        - youtube_tokens
+        - search
+        - ollama
+        - ollama_version
+        - ollama_models
+
+sensor:
+  - platform: echo_usage
 
 template:
   - sensor:
@@ -34,6 +57,85 @@ template:
         device_class: data_size
         availability: "{{ state_attr('sensor.echo_server_status', 'disk_free_gb') is not none }}"
         state: "{{ state_attr('sensor.echo_server_status', 'disk_free_gb') }}"
+      - name: Температура процесора
+        unique_id: echo_cpu_temperature
+        default_entity_id: sensor.echo_cpu_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ state_attr('sensor.echo_server_status', 'cpu_temperature') is not none }}"
+        state: "{{ state_attr('sensor.echo_server_status', 'cpu_temperature') }}"
+      - name: Диск сервера
+        unique_id: echo_disk
+        default_entity_id: sensor.echo_disk
+        icon: mdi:harddisk
+        unit_of_measurement: "%"
+        state_class: measurement
+        availability: "{{ state_attr('sensor.echo_server_status', 'disk_percent') is not none }}"
+        state: "{{ state_attr('sensor.echo_server_status', 'disk_percent') }}"
+      - name: Відеокарта
+        unique_id: echo_gpu
+        default_entity_id: sensor.echo_gpu
+        icon: mdi:expansion-card
+        unit_of_measurement: "%"
+        state_class: measurement
+        availability: "{{ (state_attr('sensor.echo_server_status', 'gpu') or {}).get('load') is not none }}"
+        state: "{{ (state_attr('sensor.echo_server_status', 'gpu') or {}).get('load') }}"
+      - name: Температура відеокарти
+        unique_id: echo_gpu_temperature
+        default_entity_id: sensor.echo_gpu_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ (state_attr('sensor.echo_server_status', 'gpu') or {}).get('temperature') is not none }}"
+        state: "{{ (state_attr('sensor.echo_server_status', 'gpu') or {}).get('temperature') }}"
+      - name: Памʼять відеокарти
+        unique_id: echo_gpu_memory
+        default_entity_id: sensor.echo_gpu_memory
+        icon: mdi:expansion-card-variant
+        unit_of_measurement: "%"
+        state_class: measurement
+        availability: "{{ (state_attr('sensor.echo_server_status', 'gpu') or {}).get('memory_percent') is not none }}"
+        state: "{{ (state_attr('sensor.echo_server_status', 'gpu') or {}).get('memory_percent') }}"
+      - name: Сервер працює з
+        unique_id: echo_started
+        default_entity_id: sensor.echo_started
+        icon: mdi:clock-start
+        device_class: timestamp
+        availability: "{{ state_attr('sensor.echo_server_status', 'started_at') is not none }}"
+        # In whole minutes, or it would change by a second now and then
+        state: "{{ (state_attr('sensor.echo_server_status', 'started_at') // 60 * 60) | as_datetime }}"
+
+      # Google does not say how much of the free limit is left, so sensor.echo_gemini_requests counts it here.
+      # The limit is per model: the fullest one is shown. 500 a day is what people report for Flash-Lite, and the
+      # real number is known once Google has refused a request.
+      - name: Денний ліміт Gemini
+        unique_id: echo_gemini_limit
+        default_entity_id: sensor.echo_gemini_limit
+        icon: mdi:speedometer
+        unit_of_measurement: "%"
+        state_class: measurement
+        availability: "{{ state_attr('sensor.echo_gemini_requests', 'models') is not none }}"
+        state: >-
+          {% set limits = state_attr('sensor.echo_gemini_requests', 'limits') or {} %}
+          {% set used = namespace(most=0) %}
+          {% for model, count in (state_attr('sensor.echo_gemini_requests', 'models') or {}).items() %}
+            {% set used.most = [used.most, 100 * count.requests / limits.get(model, 500)] | max %}
+          {% endfor %}
+          {{ [used.most, 100] | min | round(1) }}
+      - name: Модель в Ollama
+        unique_id: echo_ollama_model
+        default_entity_id: sensor.echo_ollama_model
+        icon: mdi:head-cog
+        availability: "{{ is_state_attr('sensor.echo_server_status', 'ollama', true) }}"
+        state: "{{ (state_attr('sensor.echo_server_status', 'ollama_models') or [{'name': 'Спить'}])[0].name }}"
+      - name: Швидкість Ollama
+        unique_id: echo_ollama_speed
+        default_entity_id: sensor.echo_ollama_speed
+        icon: mdi:speedometer
+        unit_of_measurement: ток/с
+        availability: "{{ (state_attr('sensor.echo_ollama_requests', 'last') or {}).get('tokens_per_second') is not none }}"
+        state: "{{ state_attr('sensor.echo_ollama_requests', 'last').tokens_per_second }}"
       - name: Остання копія
         unique_id: echo_backup_time
         default_entity_id: sensor.echo_backup_time
@@ -118,7 +220,7 @@ template:
         device_class: connectivity
         availability: "{{ state_attr('sensor.echo_server_status', 'search') is not none }}"
         state: "{{ state_attr('sensor.echo_server_status', 'search') }}"
-      # Only that the integration is loaded: Google does not report how much of the free limit is left
+      # Only that the integration is loaded
       - name: Gemini
         unique_id: echo_gemini
         default_entity_id: binary_sensor.echo_gemini

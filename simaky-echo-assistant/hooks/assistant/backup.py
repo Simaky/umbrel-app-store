@@ -23,7 +23,7 @@ DAY = 24 * 3600
 SKIP_DIRS = {
     "data/piper", "data/speech", "data/voice/cache", "data/voice/huggingface", "data/voice/stanza", "data/searxng", "data/control", "data/restore", "data/before-restore",
     "data/homeassistant/tts", "data/homeassistant/echo", "data/homeassistant/custom_sentences",
-    "data/homeassistant/custom_components/entity_fallback",
+    "data/homeassistant/custom_components/entity_fallback", "data/homeassistant/custom_components/echo_usage",
 }
 SKIP_NAMES = {".cache", "__pycache__", ".ha_run.lock"}
 
@@ -125,21 +125,45 @@ def youtube_state(logs: list[Path]) -> str:
     return state
 
 
-def write_status(src: Path, dest: Path, control: Path) -> None:
+def cpu_times() -> tuple[int, int]:
+    """Processor time of the whole server since it started: busy and total."""
+    user, nice, system, idle, iowait, *rest = map(int, open("/proc/stat").readline().split()[1:9])
+    busy = user + nice + system + sum(rest)
+    return busy, busy + idle + iowait
+
+
+def cpu_temperature(sensors: Path = Path("/sys/class/hwmon")) -> int | None:
+    """Degrees of the whole processor, for Intel and AMD."""
+    for sensor in sensors.glob("hwmon*"):
+        if (sensor / "name").read_text().strip() in ("coretemp", "k10temp", "zenpower"):
+            return round(int((sensor / "temp1_input").read_text()) / 1000)
+    return None
+
+
+def write_status(src: Path, dest: Path, control: Path, before: tuple[int, int]) -> tuple[int, int]:
+    """Writes status.json. The processor's load is counted from `before`, the times of the last call."""
     # /proc shows the whole server, not only this container
     memory = {k: int(v.split()[0]) for k, v in (line.split(":") for line in open("/proc/meminfo"))}
     newest = max((f.stat().st_mtime for f in dest.glob("echo-*.tar.gz")), default=None)
     music = src / "data/music-assistant"
+    disk = shutil.disk_usage(dest)
+    now = cpu_times()
     status = {
         "memory_percent": round(100 - 100 * memory["MemAvailable"] / memory["MemTotal"]),
-        "load_percent": round(100 * os.getloadavg()[0] / os.cpu_count()),
-        "disk_free_gb": round(shutil.disk_usage(dest).free / 1e9),
+        "memory_used_gb": round((memory["MemTotal"] - memory["MemAvailable"]) / 2**20, 1),
+        "memory_total_gb": round(memory["MemTotal"] / 2**20, 1),
+        "load_percent": round(100 * (now[0] - before[0]) / max(now[1] - before[1], 1)),
+        "cpu_temperature": cpu_temperature(),
+        "disk_percent": round(100 * disk.used / (disk.used + disk.free)),
+        "disk_free_gb": round(disk.free / 1e9),
+        "started_at": round(time.time() - float(open("/proc/uptime").read().split()[0])),
         "backup_time": newest,
         "youtube": youtube_state([music / "musicassistant.log.1", music / "musicassistant.log"]),
     }
     partial = control / "status.json.partial"
     partial.write_text(json.dumps(status))
     partial.replace(control / "status.json")
+    return now
 
 
 def main() -> None:
@@ -147,7 +171,7 @@ def main() -> None:
     dest = Path(os.environ.get("BACKUP_DEST", "/backups"))
     control = Path(os.environ.get("BACKUP_CONTROL", "/control"))
     request = control / "backup-now"
-    failed_at = 0.0
+    failed_at, times = 0.0, (0, 0)
     while True:
         newest = max((f.stat().st_mtime for f in dest.glob("echo-*.tar.gz")), default=0)
         # After a failure wait ten minutes, unless a backup is asked for
@@ -160,7 +184,7 @@ def main() -> None:
             except Exception:
                 failed_at = time.time()
                 traceback.print_exc()
-        write_status(src, dest, control)
+        times = write_status(src, dest, control, times)
         time.sleep(30)
 
 

@@ -53,7 +53,7 @@ has_backup() { sudo find "$backups" -name 'echo-*.tar.gz' -newer "$1" | grep -q 
 
 echo "Checking the voice commands, backup and restore scripts."
 image=$(yq '.services.homeassistant.image' "$compose_file")
-for test in test_echo_sentences test_echo_backup test_echo_fallback; do
+for test in test_echo_sentences test_echo_backup test_echo_fallback test_echo_usage; do
   docker run --rm --entrypoint python3 -v "$root:/repo:ro" "$image" "/repo/scripts/$test.py"
 done
 
@@ -73,7 +73,17 @@ for service in voice piper speech music_assistant youtube_tokens search; do wait
 for entity in $(grep -ohE '(binary_sensor|sensor|media_player)\.echo_[a-z_]+' "$APP_DATA_DIR/hooks/assistant/homeassistant/dashboard.yaml" | sort -u); do
   echo "$entity: $(state "$entity")"
 done
-for number in memory load disk_free; do state "sensor.echo_$number" | grep -qE '^[0-9]+$'; done
+for number in memory load disk disk_free gemini_requests gemini_tokens ollama_requests; do state "sensor.echo_$number" | grep -qE '^[0-9]+$'; done
+state_is sensor.echo_gemini_limit 0.0
+# There is no graphics card and no Ollama here, until a file says there is
+state_is sensor.echo_gpu unavailable
+state_is sensor.echo_ollama_model unavailable
+echo '{"name":"Test card","load":7,"temperature":46,"memory_percent":77}' | sudo tee "$APP_DATA_DIR/data/control/gpu.json" >/dev/null
+wait_for state_is sensor.echo_gpu 7
+
+echo "Checking the themes load."
+docker exec "${app}_homeassistant_1" grep -c "^Catppuccin Auto Latte Mocha:\|^Graphite Auto:" /config/echo/themes/catppuccin.yaml /config/echo/themes/graphite-auto.yaml
+if compose logs --no-color homeassistant | grep -E 'ERROR.*(theme|echo_usage|template)'; then exit 1; fi
 
 echo "Checking a voice command runs."
 api "$ha/api/conversation/process" --data '{"text":"Скасуй усі таймери","language":"uk","agent_id":"conversation.home_assistant"}' \
