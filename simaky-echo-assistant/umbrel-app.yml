@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-echo-assistant
 category: automation
 name: Echo Assistant
-version: "2026.12.4-patch.16"
+version: "2026.12.4-patch.17"
 tagline: A Ukrainian voice assistant with music, weather, news and timers
 icon: https://raw.githubusercontent.com/Simaky/umbrel-app-store/main/simaky-echo-assistant/icon.svg
 description: >-
@@ -54,6 +54,9 @@ description: >-
 
   This app is not affiliated with Amazon.
 releaseNotes: |-
+  The dashboard shows the temperature in the room and the Wi-Fi signal of your Echo. Switch both on in the Echo's own
+  settings, under Features.
+
   The dashboard's player no longer stays off after Music Assistant reconnects, for example when the router restarts.
 
   The dashboard is in English now. To switch it to Ukrainian, tap Language at the top of its first page. The assistant

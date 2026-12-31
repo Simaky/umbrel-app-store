@@ -238,6 +238,24 @@ template:
         availability: "{{ state_attr('sensor.echo_server_status', 'speaker_since') is not none and is_state('binary_sensor.echo_speaker', 'on') }}"
         state: "{{ state_attr('sensor.echo_server_status', 'speaker_since') | as_datetime }}"
 
+      # Both are switched on in the Echo's own settings, under Features
+      - name: Room temperature
+        unique_id: echo_room_temperature
+        default_entity_id: sensor.echo_room_temperature
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        availability: "{% set e = (state_attr('sensor.echo_satellite', 'entities') or []) | select('search', '_ambient_temperature$') | first | default('none') %}{{ states(e) | is_number if '.' in e else false }}"
+        state: "{% set e = (state_attr('sensor.echo_satellite', 'entities') or []) | select('search', '_ambient_temperature$') | first | default('none') %}{{ states(e) | round(1) }}"
+      - name: Speaker Wi-Fi signal
+        unique_id: echo_speaker_wifi
+        default_entity_id: sensor.echo_speaker_wifi
+        device_class: signal_strength
+        state_class: measurement
+        unit_of_measurement: dBm
+        availability: "{% set e = (state_attr('sensor.echo_satellite', 'entities') or []) | select('search', '_wi_fi_signal$') | first | default('none') %}{{ states(e) | is_number if '.' in e else false }}"
+        state: "{% set e = (state_attr('sensor.echo_satellite', 'entities') or []) | select('search', '_wi_fi_signal$') | first | default('none') %}{{ states(e) | round(0) }}"
+
       # Only wakes up media_player.echo_player: see there
       - name: Echo player updated
         unique_id: echo_player_updated

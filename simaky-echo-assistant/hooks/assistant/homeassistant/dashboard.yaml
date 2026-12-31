@@ -120,6 +120,30 @@ views:
             forecast_type: daily
             grid_options: {columns: full}
       - type: grid
+        visibility: [{condition: or, conditions: [&temperature {condition: numeric_state, entity: sensor.echo_room_temperature, above: -50}, &wifi {condition: numeric_state, entity: sensor.echo_speaker_wifi, above: -200}]}]
+        cards:
+          - type: heading
+            heading: [[Room|Кімната]]
+            icon: mdi:sofa
+          - type: gauge
+            entity: sensor.echo_room_temperature
+            name: [[Temperature|Температура]]
+            min: 10
+            max: 35
+            needle: true
+            segments: [{from: 10, color: var(--blue-color)}, {from: 18, color: var(--green-color)}, {from: 25, color: var(--amber-color)}, {from: 28, color: var(--red-color)}]
+            visibility: [*temperature]
+            grid_options: {columns: 6}
+          - type: gauge
+            entity: sensor.echo_speaker_wifi
+            name: [[Speaker Wi-Fi|Wi-Fi колонки]]
+            min: -90
+            max: -30
+            needle: true
+            segments: [{from: -90, color: var(--red-color)}, {from: -80, color: var(--amber-color)}, {from: -67, color: var(--green-color)}]
+            visibility: [*wifi]
+            grid_options: {columns: 6}
+      - type: grid
         cards:
           - type: heading
             heading: [[Artificial intelligence|Штучний інтелект]]
@@ -268,6 +292,8 @@ views:
             icon: mdi:speaker
           - {type: tile, entity: sensor.echo_speaker, name: Echo, color: cyan, grid_options: *full}
           - {type: tile, entity: sensor.echo_speaker_since, name: [[On since|Увімкнена]], color: cyan, grid_options: *full}
+          - {type: tile, entity: sensor.echo_room_temperature, name: [[Room temperature|Температура в кімнаті]], color: orange, features: [{type: trend-graph, hours_to_show: 24}], visibility: [*temperature]}
+          - {type: tile, entity: sensor.echo_speaker_wifi, name: Wi-Fi, icon: mdi:wifi, color: cyan, features: [{type: trend-graph, hours_to_show: 24}], visibility: [*wifi]}
           - type: markdown
             show_empty: false
             grid_options: *full

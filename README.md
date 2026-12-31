@@ -70,6 +70,9 @@ Umbrel fixed addresses in your router first: the apps run in Docker and don't fi
 4. For music, open Music Assistant, go to **Settings → Players → Player support → Sendspin** and add
    `<Echo's IP>:28928` to the manual IP addresses. It then asks for a pairing token. The token is in the Echo's log:
    `adb shell "grep -o 'SP:[0-9A-Z]*' /data/local/hassmic/boot.log | tail -n 1"`. Keep it secret.
+5. To see the room's temperature and the Wi-Fi signal on the dashboard, open the Echo's settings page,
+   `http://<Echo's IP>:28931`, and switch on **Ambient temperature** and **Wi-Fi signal** under **Features**. Not every
+   model has a temperature sensor.
 
 </details>
 
