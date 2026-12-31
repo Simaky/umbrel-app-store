@@ -39,6 +39,9 @@ _RESUME = (
     "Do not call the same tools again. Answer my previous request from these results."
 )
 
+# Also changed: this is spoken instead of the agent's own error, which is in English.
+_SORRY = "Вибач, не вдалося завершити відповідь."
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -67,34 +70,26 @@ class _Failed(Exception):
     `safe` says whether it failed before doing anything: only then may the
     next agent be given the same request. `resume` says that its tools finished
     and only the answer is missing, which the next agent can give from their
-    results. `error` or `result` is what the agent itself raised or returned,
-    passed on when no agent is left.
+    results.
     """
 
-    def __init__(
-        self,
-        reason: str,
-        safe: bool,
-        *,
-        resume: bool = False,
-        error: Exception | None = None,
-        result: ConversationResult | None = None,
-    ) -> None:
+    def __init__(self, reason: str, safe: bool, *, resume: bool = False) -> None:
         """Describe the failure."""
         super().__init__(reason)
         self.safe = safe
         self.resume = resume
-        self.error = error
-        self.result = result
 
 
 class FallbackConversation(ConversationEntity):
     """Answers with the first agent of the chain that can.
 
     An agent is replaced by the next one while it has done nothing: no tool
-    called and no text produced. If its tools have finished but it has not begun
+    called and no text passed on. If its tools have finished but it has not begun
     to answer, the next one answers from their results. Otherwise a second agent
-    would repeat an action or talk over the first, so the failure is passed on.
+    would repeat an action or talk over the first, so the user hears an apology.
+
+    The primary's text is held back until its message is complete, so an answer
+    that breaks off is never heard and the next agent can give a whole one.
 
     Languages, streaming and features are those of the primary, remembered
     across restarts like the other kinds.
@@ -189,7 +184,6 @@ class FallbackConversation(ConversationEntity):
     ) -> ConversationResult:
         """Return the answer of the first agent that gives one."""
         chain = self._chain
-        last: _Failed | None = None
         errors: list[str] = []
         request = user_input
         for engine in chain.candidates():
@@ -198,7 +192,6 @@ class FallbackConversation(ConversationEntity):
             except _Failed as err:
                 chain.record_failure(engine, describe(err))
                 errors.append(f"{engine.entity_id}: {describe(err)}")
-                last = err
                 if err.resume:
                     request = replace(user_input, text=_RESUME)
                 elif not err.safe:
@@ -207,14 +200,10 @@ class FallbackConversation(ConversationEntity):
             chain.record_success(engine)
             return result
 
-        if last is not None and last.result is not None:
-            return last.result
-        if last is not None and last.error is not None:
-            raise last.error
         # This sentence is spoken to the user. The reasons are in the log and
         # on the "served by" sensor.
         _LOGGER.error("No agent of %s answered: %s", self.entity_id, "; ".join(errors))
-        raise HomeAssistantError("None of the conversation agents answered")
+        raise HomeAssistantError(_SORRY)
 
     async def _async_try_engine(
         self, engine: EngineConfig, user_input: ConversationInput, chat_log: ChatLog
@@ -230,25 +219,40 @@ class FallbackConversation(ConversationEntity):
         spoke = False
         answering = False
         outer = chat_log.delta_listener
+        # Only the primary's: the spare writes slowly, so waiting for its whole
+        # answer would be a noticeable pause.
+        hold = self._chain.is_primary(engine)
+        held: list[dict[str, Any]] = []
 
         def listener(log: ChatLog, delta: dict[str, Any]) -> None:
-            nonlocal spoke, answering
             alive.set()
-            if delta.get("role") == "tool_result":
-                answering = False
-            elif delta.get("content"):
-                answering = True
+            held.append(delta)
             if (
-                delta.get("content")
+                not hold
                 or delta.get("tool_calls")
                 or delta.get("role") == "tool_result"
             ):
-                spoke = True
-            if outer is not None:
-                outer(log, delta)
+                pass_on()
+
+        def pass_on() -> None:
+            nonlocal spoke, answering
+            for delta in held:
+                if delta.get("role") == "tool_result":
+                    answering = False
+                elif delta.get("content"):
+                    answering = True
+                if (
+                    delta.get("content")
+                    or delta.get("tool_calls")
+                    or delta.get("role") == "tool_result"
+                ):
+                    spoke = True
+                if outer is not None:
+                    outer(chat_log, delta)
+            held.clear()
 
         def untouched() -> bool:
-            """Return True if the agent called no tool and produced no text."""
+            """Return True if the agent called no tool and passed on no text."""
             if spoke:
                 return False
             for content in chat_log.content[start:]:
@@ -281,14 +285,14 @@ class FallbackConversation(ConversationEntity):
                 and isinstance(added[-1], ToolResultContent)
             )
 
-        def failed(reason: str, *, stopped: bool = True, **what: Any) -> _Failed:
+        def failed(reason: str, *, stopped: bool = True) -> _Failed:
             # An agent that is still running could yet call a tool.
             safe = stopped and untouched()
             if safe:
                 # Leave no trace of the failed agent for the next one to read.
                 del chat_log.content[start:]
             resume = stopped and not safe and tools_finished()
-            return _Failed(reason, safe, resume=resume, **what)
+            return _Failed(reason, safe, resume=resume)
 
         entity.async_set_context(user_input.context)
         request = replace(
@@ -322,7 +326,7 @@ class FallbackConversation(ConversationEntity):
             try:
                 result = await task
             except Exception as err:
-                raise failed(describe(err), error=err) from err
+                raise failed(describe(err)) from err
         finally:
             waiter.cancel()
             if not task.done():
@@ -337,7 +341,8 @@ class FallbackConversation(ConversationEntity):
             # How an agent reports that it could not work at all. Its other
             # errors (nothing matched, no such device) are answers.
             speech = response.speech.get("plain", {}).get("speech")
-            raise failed(speech or "agent returned an error", result=result)
+            raise failed(speech or "agent returned an error")
+        pass_on()
         return result
 
     @staticmethod

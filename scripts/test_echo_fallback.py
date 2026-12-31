@@ -61,9 +61,13 @@ def load():
     return module
 
 
-def ask(module, *steps: str):
-    """Returns the answer, or the error, of a chain whose first agent does the steps and then fails."""
-    log, heard = Log([User("q")]), []
+def ask(module, *steps: str, spare_fails=False):
+    """Asks a chain whose first agent does the steps and then fails, or answers if the last step is "done".
+
+    Returns the answer or the error, what the spare was asked, and the text the user heard.
+    """
+    spoken = []
+    log, heard = Log([User("q")], lambda _, delta: spoken.append(delta.get("content") or "")), []
 
     async def first(request):
         for step in steps:
@@ -73,12 +77,17 @@ def ask(module, *steps: str):
             elif step == "result":
                 log.content.append(ToolResult("1"))
                 log.delta_listener(log, {"role": "tool_result"})
+            elif step == "done":
+                return NS(response=NS(response_type="ok", error_code=None))
             else:
                 log.delta_listener(log, {"content": step})
         raise RuntimeError("503")
 
     async def spare(request):
         heard.append(request.text)
+        log.delta_listener(log, {"content": "spare"})
+        if spare_fails:
+            raise RuntimeError("no model")
         return NS(response=NS(response_type="ok", error_code=None))
 
     agents = {
@@ -86,27 +95,31 @@ def ask(module, *steps: str):
         for name, run in (("first", first), ("spare", spare))
     }
     chain = NS(candidates=lambda: [NS(entity_id=n, timeout=5, language=None) for n in agents],
+               is_primary=lambda engine: engine.entity_id == "first",
                record_failure=lambda *_: None, record_success=lambda *_: None)
 
     async def run():
         entity = object.__new__(module.FallbackConversation)
-        entity._chain, entity._engine = chain, agents.get
+        entity._chain, entity._engine, entity.entity_id = chain, agents.get, "conversation.test"
         entity.hass = NS(async_create_task=lambda coro, *_, **__: asyncio.ensure_future(coro))
         try:
             await entity._async_handle_message(Input("q"), log)
         except RuntimeError as err:
-            return str(err), heard
-        return "answered", heard
+            return str(err), heard, "".join(spoken)
+        return "answered", heard, "".join(spoken)
 
     return asyncio.run(run())
 
 
 if __name__ == "__main__":
     module = load()
-    assert ask(module) == ("answered", ["q"]), "nothing done: the spare gets the question"
-    assert ask(module, "tool", "result") == ("answered", [module._RESUME]), "tools done: the spare only answers"
-    assert ask(module, "Зараз гляну", "tool", "result") == ("answered", [module._RESUME])
-    assert ask(module, "tool") == ("503", []), "a tool without a result may still have acted"
-    assert ask(module, "tool", "result", "Завтра") == ("503", []), "an answer has begun"
-    assert ask(module, "Завтра") == ("503", [])
+    sorry, resume = module._SORRY, module._RESUME
+    assert ask(module) == ("answered", ["q"], "spare"), "nothing done: the spare gets the question"
+    assert ask(module, "Завтра", " буде") == ("answered", ["q"], "spare"), "a broken answer is not heard"
+    assert ask(module, "tool", "result") == ("answered", [resume], "spare"), "tools done: the spare only answers"
+    assert ask(module, "tool", "result", "Завтра") == ("answered", [resume], "spare")
+    assert ask(module, "Гляну. ", "tool", "result", "Завтра") == ("answered", [resume], "Гляну. spare")
+    assert ask(module, "tool") == (sorry, [], ""), "a tool without a result may still have acted"
+    assert ask(module, "Завтра", spare_fails=True) == (sorry, ["q"], "spare"), "no English error is spoken"
+    assert ask(module, "Завтра", " буде", "done") == ("answered", [], "Завтра буде"), "a whole answer is heard"
     print("ok")

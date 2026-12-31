@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-echo-assistant
 category: automation
 name: Echo Assistant
-version: "2026.12.4-patch.7"
+version: "2026.12.4-patch.8"
 tagline: A Ukrainian voice assistant with music, weather, news and timers
 icon: https://raw.githubusercontent.com/Simaky/umbrel-app-store/main/simaky-echo-assistant/icon.svg
 description: >-
@@ -57,7 +57,8 @@ releaseNotes: |-
   The assistant can search the internet. After the update, open Settings, Voice assistants, Expose, and expose
   Пошук в інтернеті to your assistant. The dashboard shows whether the search works.
 
-  When Gemini fails in the middle of an answer, the spare model now finishes it.
+  When Gemini fails in the middle of an answer, the spare model now answers instead, and Google's English error is no
+  longer read aloud.
 
   The dashboard no longer shows Gemini as off after its settings change.
 developer: Simaky
