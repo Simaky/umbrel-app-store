@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-echo-assistant
 category: automation
 name: Echo Assistant
-version: "2026.12.4-patch.11"
+version: "2026.12.4-patch.12"
 tagline: A Ukrainian voice assistant with music, weather, news and timers
 icon: https://raw.githubusercontent.com/Simaky/umbrel-app-store/main/simaky-echo-assistant/icon.svg
 description: >-
@@ -54,6 +54,8 @@ description: >-
 
   This app is not affiliated with Amazon.
 releaseNotes: |-
+  Fixes the table of Gemini models on the new dashboard, and cut-off names.
+
   A new dashboard. It shows how much of Gemini's daily limit is used, requests and tokens of Gemini and Ollama, which
   model is in memory and how fast it writes, and the load and temperature of your Umbrel.
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -102,8 +103,7 @@ class UsageSensor(SensorEntity):
             return {"input_tokens": counter.total("input_tokens"), "output_tokens": counter.total("output_tokens")}
         return {
             "failed": counter.total("failed"),
-            "models": counter.data["models"],
-            "limits": counter.data["limits"],
-            "last": counter.data["last"],
+            # Copies: Home Assistant would compare the changed dicts with themselves and see no change
+            **deepcopy({key: counter.data[key] for key in ("models", "limits", "last")}),
             "resets_at": counter.resets_at.isoformat(),
         }

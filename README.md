@@ -121,8 +121,9 @@ Gemini both hears you and answers, so it needs two spares. Speech recognition is
 
 Every Gemini model has a free limit of its own. So before the switch to Ollama you can use more of them: add a
 conversation agent for each to the Google integration, with the same instructions, and put them into Entity Fallback in
-order, for example `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.6-flash`, then Ollama. Do the same for
-speech-to-text. Gemma on Google's servers is no use here: its limit of 16 000 tokens a minute is one or two questions.
+order, for example `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.6-flash`, then Ollama. For
+speech-to-text one Gemini model and onnx-asr are enough: `gemini-3.5-flash-lite` took over 10 seconds to hear a short
+question, onnx-asr less than one. Gemma on Google's servers is no use here: its limit of 16 000 tokens a minute is one or two questions.
 
 The dashboard shows which model answered last, and why the ones before it didn't. The switch **Лише локальний ШІ** there
 leaves out all cloud models, for speech and for answers. Web search, weather and music still use the internet.

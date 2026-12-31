@@ -4,6 +4,7 @@ views:
     icon: mdi:home
     type: sections
     max_columns: 3
+    dense_section_placement: true
     header:
       layout: responsive
       badges_position: bottom
@@ -115,6 +116,7 @@ views:
           - &local
             type: tile
             entity: input_boolean.echo_local_only
+            name: Лише локально
             color: purple
             features: [{type: toggle}]
             features_position: inline
@@ -164,31 +166,27 @@ views:
           - {type: tile, entity: sensor.echo_gemini_tokens, name: Токени, color: blue, features: [*trend]}
           - type: markdown
             grid_options: *full
-            content: >-
+            content: |-
               {% macro n(x) %}{{ '{:,}'.format(x | int(0)) | replace(',', ' ') }}{% endmacro %}
               {% set e = 'sensor.echo_gemini_requests' %}
               {% set models = state_attr(e, 'models') or {} %}
               {% set limits = state_attr(e, 'limits') or {} %}
               {% set last = state_attr(e, 'last') or {} %}
               {% if models %}
-
               | Модель | Запити | Прочитала | Написала |
-
               |:--|--:|--:|--:|
-              {% for model, c in models.items() %}
+              {%- for model, c in models.items() %}
               | {{ model | replace('models/', '') | replace('gemini-', '') }} | {{ c.requests }} / {{ limits.get(model, 500 if model is search('gemini-3.*lite') else 20) }} | {{ n(c.input_tokens) }} | {{ n(c.output_tokens) }} |
-              {% endfor %}
+              {%- endfor %}
+              {% else %}
+              Сьогодні ще не було запитів.
+              {% endif %}
 
-              {% else %}Сьогодні ще не було запитів.{% endif %}
-
-
-              {% if last.seconds is defined %}Остання відповідь: **{{ last.seconds }} с**, {{ relative_time(last.at | as_datetime) }} тому.{% endif %}
-
-              Лічильник обнулиться о {{ as_timestamp(state_attr(e, 'resets_at')) | timestamp_custom('%H:%M') if state_attr(e, 'resets_at') else '10:00' }}.
+              {% if last.seconds is defined %}Остання відповідь о {{ as_timestamp(last.at) | timestamp_custom('%H:%M') }}, за **{{ last.seconds }} с**.{% endif %}
+              Лічильник обнулиться о {{ as_timestamp(state_attr(e, 'resets_at'), 0) | timestamp_custom('%H:%M') }}.
               {% if last.error is defined %}
-
-
-              Остання помилка ({{ as_timestamp(last.error_at) | timestamp_custom('%d.%m %H:%M') }}): {{ last.error }}{% endif %}
+              Остання помилка {{ as_timestamp(last.error_at) | timestamp_custom('%d.%m о %H:%M') }}: {{ last.error }}
+              {% endif %}
       - type: grid
         cards:
           - type: heading
@@ -215,7 +213,7 @@ views:
               {% endfor %}
               {% if tokens %}Сьогодні прочитала {{ n(tokens.attributes.input_tokens) }} токенів, написала {{ n(tokens.attributes.output_tokens) }}.{% endif %}
 
-              {% if last.seconds is defined %}Остання відповідь: **{{ last.seconds }} с**, {{ relative_time(last.at | as_datetime) }} тому.{% endif %}
+              {% if last.seconds is defined %}Остання відповідь о {{ as_timestamp(last.at) | timestamp_custom('%H:%M') }}, за **{{ last.seconds }} с**.{% endif %}
 
               Ollama {{ state_attr(s, 'ollama_version') or '' }}
       - type: grid
@@ -284,13 +282,13 @@ views:
             heading: Сервіси
             icon: mdi:check-network
           - {type: tile, entity: binary_sensor.echo_gemini, icon: mdi:creation, color: green}
-          - {type: tile, entity: binary_sensor.echo_voice, icon: mdi:account-voice, color: green}
-          - {type: tile, entity: binary_sensor.echo_piper, icon: mdi:account-voice-off, color: green}
-          - {type: tile, entity: binary_sensor.echo_speech, icon: mdi:ear-hearing, color: green}
-          - {type: tile, entity: binary_sensor.echo_ollama, icon: mdi:head-cog, color: green}
+          - {type: tile, entity: binary_sensor.echo_voice, name: Голос, icon: mdi:account-voice, color: green}
+          - {type: tile, entity: binary_sensor.echo_piper, name: Запасний голос, icon: mdi:account-voice-off, color: green}
+          - {type: tile, entity: binary_sensor.echo_speech, name: Запасний слух, icon: mdi:ear-hearing, color: green}
+          - {type: tile, entity: binary_sensor.echo_ollama, name: Ollama, icon: mdi:head-cog, color: green}
           - {type: tile, entity: binary_sensor.echo_music_assistant, icon: mdi:music-box, color: green}
-          - {type: tile, entity: binary_sensor.echo_youtube_tokens, icon: mdi:key-variant, color: green}
-          - {type: tile, entity: binary_sensor.echo_search, icon: mdi:web, color: green}
+          - {type: tile, entity: binary_sensor.echo_youtube_tokens, name: Токени YouTube, icon: mdi:key-variant, color: green}
+          - {type: tile, entity: binary_sensor.echo_search, name: Пошук, icon: mdi:web, color: green}
           - type: tile
             entity: sensor.echo_youtube
             grid_options: {columns: full}
