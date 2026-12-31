@@ -318,7 +318,8 @@ media_player:
     # Without this it would refresh only when another player becomes active, not when a song starts or stops
     attributes:
       updated: sensor.echo_player_updated
-    active_child_template: "{% set p = integration_entities('music_assistant') | select('match', 'media_player') | reject('is_state', 'unavailable') | sort | list %}{{ (p | select('is_state', 'playing') | list + p | select('is_state', 'paused') | list + p + ['media_player.none']) | first }}"
+    # integration_entities() alone is empty while Music Assistant reconnects, and then nothing would wake this up again
+    active_child_template: "{% set p = states.media_player | map(attribute='entity_id') | select('in', integration_entities('music_assistant')) | reject('is_state', 'unavailable') | sort | list %}{{ (p | select('is_state', 'playing') | list + p | select('is_state', 'paused') | list + p + ['media_player.none']) | first }}"
 
 # While it is on, Entity Fallback asks no cloud model: see LOCAL_ONLY in its chain.py
 input_boolean:
