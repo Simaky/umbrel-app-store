@@ -10,7 +10,7 @@ services:
       PROXY_AUTH_ADD: "false"
 
   web:
-    image: ghcr.io/lampac-nextgen/lampac:1.93.2@sha256:1d40bef59274c5f9fcdde35e4a7edebde030c40f1120e5560ee62b1f6b5f2794
+    image: ghcr.io/lampac-nextgen/lampac:1.94.0@sha256:9ead06e3547a818f97d615147c847292b59cf89cebe0863f7082994174488eb2
     restart: on-failure
     stop_grace_period: 30s
     # Playwright (Chromium) needs more shared memory than Docker's 64 MB default.
@@ -39,7 +39,7 @@ services:
       - ${APP_DATA_DIR}/data/torrserver:/opt/ts
 
   jackett:
-    image: linuxserver/jackett:v0.25.350-ls81@sha256:5ce159d4e2e974c48857a4d379e5de6ba5dd28463885837d38445ad28ef461cf
+    image: linuxserver/jackett:v0.25.360-ls82@sha256:298f143e1bc6e16153e662a63ef91ed72d9f033140afe9b123188af24517b0d3
     restart: on-failure
     ports:
       # Jackett web UI, where you add Toloka and other trackers.

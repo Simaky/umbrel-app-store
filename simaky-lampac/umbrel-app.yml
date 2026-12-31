@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.93.2-patch.18"
+version: "1.94.0"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,32 +44,56 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.93.2 with TorrServer MatriX.153, Jackett v0.25.350-ls81.
+  Lampac 1.94.0 with TorrServer MatriX.153, Jackett v0.25.360-ls82.
 
-  Jackett v0.25.350-ls81:
+  Lampac 1.94.0:
+  ## What's Changed
+  * deps(web): bump the web-minor-patch group in /site with 2 updates by @dependabot[bot] in https://github.com/lampac-nextgen/lampac/pull/405
+  * deps(dotnet): Bump the dotnet-minor-patch group with 6 updates by @dependabot[bot] in https://github.com/lampac-nextgen/lampac/pull/406
+  * feat(torrserver): add proxyurl and proxymode configuration options by @XEGARE in https://github.com/lampac-nextgen/lampac/pull/409
+  * fix(Sync): keep bookmark sync from interrupting playback on another device by @uPagge in https://github.com/lampac-nextgen/lampac/pull/411
+  * fix(timecode): prevent stale scripts from overwriting the login UID by @XEGARE in https://github.com/lampac-nextgen/lampac/pull/410
+  * fix(LampaWeb): load matching server styles on LG webOS with local fallback by @a6xa3 in https://github.com/lampac-nextgen/lampac/pull/421
+  * deps(dotnet): Bump the dotnet-minor-patch group with 7 updates by @dependabot[bot] in https://github.com/lampac-nextgen/lampac/pull/424
+  * ci(deps): bump the actions-minor-patch group with 2 updates by @dependabot[bot] in https://github.com/lampac-nextgen/lampac/pull/423
+  * deps(web): bump astro from 7.5.1 to 7.5.2 in /site in the web-minor-patch group by @dependabot[bot] in https://github.com/lampac-nextgen/lampac/pull/422
+  * fix(torrserver): refresh authentication settings when switching server by @XEGARE in https://github.com/lampac-nextgen/lampac/pull/420
+  * Bump the nuget group with 1 update by @dependabot[bot] in https://github.com/lampac-next
+  ...
+
+  https://github.com/lampac-nextgen/lampac/releases/tag/1.94.0
+
+  Jackett v0.25.360-ls82:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.350-ls81/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.360-ls82/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.307-ls80...v0.25.350-ls81
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.350-ls81...v0.25.360-ls82
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * 7c07d197d180b5a02400220845b72a04959fd422 best-torrents: update login, keywordless search and cat detection. resolves #17373
-  * 563097f348cd0523ad46e62c4dac73c235ab01ff byrutor: add referer resolves #9867
-  * 303e6c4aa4c6ef993381e00e68963bc10364cd9e assorted unit3d: if DLVF unmatched default to not-freeleech
-  * 1fce482ec5fd58316829333396590ff9724dc57b lesaloon: update request delay, add minimum seed time (#17384)
-  * 5e3de91a9e9c54657169e98088cb697590cd7212 bitbazis: new login test selector resolves #17382
-  * 59804b13184246933fedc2c11313a8b868229ebb gay-torrents: new cats
+  * fce469ffe1dbe71a2d15fce92c8921f1127b67bc Cardigann: add field peers resolves #17375 (#17378)
+  * 92ce2d3e9c1ebf6c5b42058bfd957ba0866de556 audionews: update login resolves #4181
+  * af0be232c4728ac74f22a6d33675b59416999443 Update Program.cs
+  * f9842909f9bae700d121f2b51677f7d1e4c4d51e arabscene: removed. resolves #6753
+  * 303d41f1846ff5276010477484a30d0341aea508 zrpt: removed. resolves #16592
+  * c03d348f658a7ef07e453c3ce66bd32595f018d3 0dayfiles: removed. resolves #17060
+  * b9b7f1420dab28d6e6ce5cbce6a76739074b7e3b cathoderaytube: removed. resolves #12215
+  * 05173aefa64496b6f64f0b451963f7d3efb72e82 hd-unit3d: removed. resolves #13246
+  * c88e870340b60bf34aa452d5857d1cf3f0335997 mesevilag: removed. resolves #10201
+  * dbfdaab4ec20b50d63a99b2743c34204f5931181 bookvault: new cats
+  <details><summary><b>See More</b></summary>
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17957&view=logs).
+  * d34a334d4aeb5a469caaf79ddcb4a17dc0792d63 teamflix: new cat
 
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.350-ls81
+  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17967&view=logs).</details>
+
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.360-ls82
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
