@@ -56,6 +56,24 @@ Ukrainian either way.
 > It can't run next to the separate Home Assistant and Music Assistant apps, because they use the same ports.
 
 <details>
+<summary><b>Connect an Echo</b></summary>
+
+<br>
+
+This is for an Echo with [echo-dot-assist](https://github.com/Gamer92000/echo-dot-assist) on it. Give the Echo and your
+Umbrel fixed addresses in your router first: the apps run in Docker and don't find the Echo by themselves.
+
+1. In Home Assistant, go to **Settings → System → Network** and set the local URL to `http://<Umbrel's IP>:8123`.
+   Without it the Echo can't play the answers.
+2. In **Settings → Devices & services**, add **ESPHome**: host `<Echo's IP>`, port `26053`.
+3. On the Echo's page there, choose your assistant and the wake word. With "no wake word" it ignores you.
+4. For music, open Music Assistant, go to **Settings → Players → Player support → Sendspin** and add
+   `<Echo's IP>:28928` to the manual IP addresses. It then asks for a pairing token. The token is in the Echo's log:
+   `adb shell "grep -o 'SP:[0-9A-Z]*' /data/local/hassmic/boot.log | tail -1"`. Keep it secret.
+
+</details>
+
+<details>
 <summary><b>YouTube Music signs out after a few hours</b></summary>
 
 <br>
