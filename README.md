@@ -128,6 +128,10 @@ question, onnx-asr less than one. Gemma on Google's servers is no use here: its 
 The dashboard shows which model answered last, and why the ones before it didn't. The switch **Лише локальний ШІ** there
 leaves out all cloud models, for speech and for answers. Web search, weather and music still use the internet.
 
+For a quicker first answer, set **Keep alive** of the Ollama agent to `-1`, so the model stays in the card's memory, and
+don't put the current time into its instructions: every change makes the model read all of them again. On a GTX 970 that
+is 16 seconds.
+
 If Gemini stays silent, choose another model in its conversation agent: turn off the recommended settings and pick
 `gemini-3.5-flash-lite`.
 

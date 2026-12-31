@@ -1,4 +1,4 @@
-"""Checks that Ukrainian music and timer phrases hit the right intent, and that every intent has an action.
+"""Checks that Ukrainian music, timer and weather phrases hit the right intent, and that every intent has an action.
 
 Run: pip install hassil pyyaml && python scripts/test_echo_sentences.py
 """
@@ -40,6 +40,15 @@ CASES = [
     ("Вимкни музику через двадцять хвилин", "MusicSleep", {"sleep_minutes": 20}),
     ("Скасуй усі таймери", "CancelToolTimers", {}),
     ("Скасуй таймер", "CancelToolTimers", {}),
+    ("Яка погода?", "WeatherAtHome", {"weather_day": 0}),
+    ("Яка зараз погода на вулиці?", "WeatherAtHome", {"weather_day": 0}),
+    ("Скільки градусів на вулиці?", "WeatherAtHome", {"weather_day": 0}),
+    ("Яка погода завтра?", "WeatherAtHome", {"weather_day": 1}),
+    ("Яка завтра буде погода?", "WeatherAtHome", {"weather_day": 1}),
+    ("Прогноз погоди на післязавтра", "WeatherAtHome", {"weather_day": 2}),
+    ("Яка погода завтра у Парижі?", None, {}),
+    ("Яка погода у Білій Церкві?", None, {}),
+    ("Яка погода в суботу?", None, {}),
     # Not music: these must stay with the built-in intents or Gemini
     ("Постав таймер на 5 хвилин", None, {}),
     ("Увімкни світло", None, {}),

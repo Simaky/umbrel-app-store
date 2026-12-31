@@ -289,6 +289,42 @@ script:
               language: "{{ 'uk_UA' if voice == 'tts.piper' else 'uk' }}"
 
 intent_script:
+  WeatherAtHome:
+    platforms: [local_only]
+    speech:
+      text: >-
+        {% macro degrees(t) %}
+          {%- set n = t | round | int | abs -%}
+          {{ 'мінус ' if t | round | int < 0 }}{{ n }} {{ 'градусів' if n % 100 in range(11, 15) else 'градус' if n % 10 == 1
+             else 'градуси' if n % 10 in (2, 3, 4) else 'градусів' }}
+        {%- endmacro %}
+        {% set sky = {'clear-night': 'ясно', 'cloudy': 'хмарно', 'exceptional': 'незвична погода', 'fog': 'туман', 'hail': 'град',
+          'lightning': 'гроза', 'lightning-rainy': 'гроза з дощем', 'partlycloudy': 'мінлива хмарність', 'pouring': 'злива',
+          'rainy': 'дощ', 'snowy': 'сніг', 'snowy-rainy': 'дощ зі снігом', 'sunny': 'сонячно', 'windy': 'вітряно',
+          'windy-variant': 'вітряно і хмарно'} %}
+        {% set offset = weather_day | int %}
+        {% set date = (now() + timedelta(days=offset)).date() %}
+        {% set days = action_response['weather.home'].forecast
+          | selectattr('datetime', 'search', '^' ~ date) | list if action_response is mapping else [] %}
+        {% set day = days | first | default(none) %}
+        {%- if offset == 0 and state_attr('weather.home', 'temperature') is number %}
+          Зараз {{ sky.get(states('weather.home'), '') }}, {{ degrees(state_attr('weather.home', 'temperature')) }}.
+        {%- endif %}
+        {%- if day %}
+          {{- ' ' if offset == 0 }}{{ ['Сьогодні', 'Завтра', 'Післязавтра'][offset] }} {{ sky.get(day.condition, '') }}, вдень {{ degrees(day.temperature) }}
+          {%- if day.templow | default(none) is number %}, вночі {{ degrees(day.templow) }}{% endif %}.
+        {%- elif offset > 0 %}
+          Не вдалося отримати прогноз.
+        {% endif %}
+    action:
+      - action: weather.get_forecasts
+        target:
+          entity_id: weather.home
+        data:
+          type: daily
+        response_variable: result
+      - stop: Done
+        response_variable: result
   CancelToolTimers:
     platforms: [local_only]
     speech:
