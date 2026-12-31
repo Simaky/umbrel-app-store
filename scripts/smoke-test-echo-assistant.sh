@@ -85,6 +85,13 @@ docker exec "${app}_homeassistant_1" curl -fsS 'http://searxng:8080/search?forma
 api "$ha/api/services/script/web_search?return_response" --data '{"query":"як зварити борщ"}' \
   | jq -e '.service_response | has("results") or has("error")'
 
+echo "Checking the weather for another town."
+# The free services may refuse GitHub's addresses, so an error answer is fine too
+for kind in daily hourly; do
+  api "$ha/api/services/script/weather_forecast?return_response" --data "{\"kind\":\"$kind\",\"place\":\"Біла Церква\"}" \
+    | jq -e '.service_response | (.forecast | length > 6) or has("error")'
+done
+
 echo "Checking the switch to a spare agent."
 flow() { api "$ha/api/config/config_entries/flow$1" --data "$2"; }
 id=$(flow "" '{"handler":"entity_fallback"}' | jq -r .flow_id)

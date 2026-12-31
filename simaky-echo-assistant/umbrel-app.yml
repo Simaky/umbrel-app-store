@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-echo-assistant
 category: automation
 name: Echo Assistant
-version: "2026.12.4-patch.8"
+version: "2026.12.4-patch.9"
 tagline: A Ukrainian voice assistant with music, weather, news and timers
 icon: https://raw.githubusercontent.com/Simaky/umbrel-app-store/main/simaky-echo-assistant/icon.svg
 description: >-
@@ -54,13 +54,10 @@ description: >-
 
   This app is not affiliated with Amazon.
 releaseNotes: |-
-  The assistant can search the internet. After the update, open Settings, Voice assistants, Expose, and expose
-  Пошук в інтернеті to your assistant. The dashboard shows whether the search works.
+  The assistant tells the weather for any town, not only at home: "Яка погода завтра у Білій Церкві?". There is
+  nothing to set up. Towns come from OpenStreetMap and forecasts from Open-Meteo.
 
-  When Gemini fails in the middle of an answer, the spare model now answers instead, and Google's English error is no
-  longer read aloud.
-
-  The dashboard no longer shows Gemini as off after its settings change.
+  If it still says that it doesn't know something instead of searching, copy the new instructions from the README.
 developer: Simaky
 website: https://github.com/Simaky/umbrel-app-store
 dependencies: []

@@ -17,6 +17,18 @@ rest_command:
   web_search:
     url: http://searxng:8080/search?format=json&language=uk&q={{ query | urlencode }}
     timeout: 15
+  place_search:
+    url: https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=uk&q={{ place | urlencode }}
+    headers:
+      # OpenStreetMap refuses requests without a name of their own
+      User-Agent: home-voice-assistant/1.0
+    timeout: 10
+  place_forecast:
+    url: >-
+      https://api.open-meteo.com/v1/forecast?latitude={{ lat }}&longitude={{ lon }}&timezone=auto{{
+      '&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max' if kind == 'daily'
+      else '&forecast_hours=24&hourly=weather_code,temperature_2m,precipitation,wind_speed_10m' }}
+    timeout: 10
   nbu_rates:
     url: https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json
     timeout: 15
@@ -24,14 +36,62 @@ rest_command:
 script:
   weather_forecast:
     alias: Прогноз погоди
-    description: Returns the weather forecast at home. Use it for any question about future weather.
+    description: >-
+      Returns the weather forecast at home, or in any town in the world when place is given. Use it for any question
+      about the weather in another place and about future weather at home.
     mode: parallel
     fields:
       kind:
         required: true
         description: daily for the coming days, hourly for the next 24 hours.
         selector: {select: {options: [daily, hourly]}}
+      place:
+        description: >-
+          Town in Ukrainian in the nominative case, for example Біла Церква, not Білій Церкві. Add the region or
+          country if the user named it. Leave out for home.
+        selector: {text: }
     sequence:
+      - if: "{{ place | default('', true) | trim != '' }}"
+        then:
+          - action: rest_command.place_search
+            data:
+              place: "{{ place }}"
+            response_variable: found
+            continue_on_error: true
+          - if: "{{ found is not defined or found.status != 200 or not found.content }}"
+            then:
+              - variables:
+                  result: >-
+                    {{ {'error': 'place not found, check that it is in the nominative case' if found is defined and found.status == 200
+                    else 'the place search does not work right now, use web_search'} }}
+              - stop: Done
+                response_variable: result
+          - action: rest_command.place_forecast
+            data:
+              lat: "{{ found.content[0].lat }}"
+              lon: "{{ found.content[0].lon }}"
+              kind: "{{ kind }}"
+            response_variable: answer
+            continue_on_error: true
+          - variables:
+              result: >-
+                {% if answer is not defined or answer.status != 200 %}
+                {{ {'error': 'the forecast does not work right now, use web_search'} }}
+                {% else %}
+                {% set d = answer.content[kind] %}
+                {% set ns = namespace(out=[]) %}
+                {% for t in d.time %}
+                {% set i = loop.index0 %}
+                {% set c = d.weather_code[i] | int(0) %}
+                {% set sky = 'clear' if c == 0 else 'partly cloudy' if c < 3 else 'cloudy' if c == 3 else 'fog' if c < 50
+                  else 'drizzle' if c < 60 else 'rain' if c < 70 else 'snow' if c < 80 else 'rain showers' if c < 85
+                  else 'snow showers' if c < 90 else 'thunderstorm' %}
+                {% set ns.out = ns.out + [{'time': t | replace('T', ' '), 'condition': sky, 'temperature_c': (d.temperature_2m_max if kind == 'daily' else d.temperature_2m)[i], 'low_c': d.temperature_2m_min[i] if kind == 'daily' else none, 'rain_mm': (d.precipitation_sum if kind == 'daily' else d.precipitation)[i], 'wind_kmh': (d.wind_speed_10m_max if kind == 'daily' else d.wind_speed_10m)[i]}] %}
+                {% endfor %}
+                {{ {'place': found.content[0].display_name, 'today': now().strftime('%Y-%m-%d'), 'forecast': ns.out} }}
+                {% endif %}
+          - stop: Done
+            response_variable: result
       - action: weather.get_forecasts
         target:
           entity_id: weather.home
