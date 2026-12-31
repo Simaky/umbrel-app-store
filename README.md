@@ -138,7 +138,7 @@ If Gemini stays silent, choose another model in its conversation agent: turn off
 - **Themes.** Open your profile in Home Assistant and choose **Catppuccin** or **Graphite**. The **Auto** ones follow
   the light or dark mode of your device.
 - **Graphics card.** Apps can't see it unless umbrelOS gives it to all their services, so the numbers come from
-  the server itself. For an NVIDIA card, run [`gpu-status.sh`](simaky-echo-assistant/gpu-status.sh) on your Umbrel, for
+  the server itself. For an NVIDIA card, run [`gpu-status.sh`](scripts/gpu-status.sh) on your Umbrel, for
   example from `~/umbrel/custom-hooks/pre-start`, and the card appears on the dashboard.
 
 </details>
