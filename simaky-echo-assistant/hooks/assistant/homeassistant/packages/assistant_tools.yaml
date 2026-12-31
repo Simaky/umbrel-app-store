@@ -86,9 +86,9 @@ script:
                 {% set sky = 'clear' if c == 0 else 'partly cloudy' if c < 3 else 'cloudy' if c == 3 else 'fog' if c < 50
                   else 'drizzle' if c < 60 else 'rain' if c < 70 else 'snow' if c < 80 else 'rain showers' if c < 85
                   else 'snow showers' if c < 90 else 'thunderstorm' %}
-                {% set ns.out = ns.out + [{'time': t | replace('T', ' '), 'condition': sky, 'temperature_c': (d.temperature_2m_max if kind == 'daily' else d.temperature_2m)[i], 'low_c': d.temperature_2m_min[i] if kind == 'daily' else none, 'rain_mm': (d.precipitation_sum if kind == 'daily' else d.precipitation)[i], 'wind_kmh': (d.wind_speed_10m_max if kind == 'daily' else d.wind_speed_10m)[i]}] %}
+                {% set ns.out = ns.out + [{'time': (t | as_datetime).strftime('%A %Y-%m-%d' if kind == 'daily' else '%Y-%m-%d %H:%M'), 'condition': sky, 'temperature_c': (d.temperature_2m_max if kind == 'daily' else d.temperature_2m)[i], 'low_c': d.temperature_2m_min[i] if kind == 'daily' else none, 'rain_mm': (d.precipitation_sum if kind == 'daily' else d.precipitation)[i], 'wind_kmh': (d.wind_speed_10m_max if kind == 'daily' else d.wind_speed_10m)[i]}] %}
                 {% endfor %}
-                {{ {'place': found.content[0].display_name, 'today': now().strftime('%Y-%m-%d'), 'forecast': ns.out} }}
+                {{ {'place': found.content[0].display_name, 'today': now().strftime('%A %Y-%m-%d'), 'forecast': ns.out} }}
                 {% endif %}
           - stop: Done
             response_variable: result
@@ -103,9 +103,9 @@ script:
             {% set ns = namespace(out=[]) %}
             {% for f in answer['weather.home'].forecast[:24] %}
             {% set t = f.datetime | as_datetime | as_local %}
-            {% set ns.out = ns.out + [{'time': t.strftime('%Y-%m-%d' if kind == 'daily' else '%Y-%m-%d %H:%M'), 'condition': f.condition, 'temperature_c': f.temperature, 'low_c': f.templow | default(none), 'rain_mm': f.precipitation | default(none), 'wind_kmh': f.wind_speed | default(none)}] %}
+            {% set ns.out = ns.out + [{'time': t.strftime('%A %Y-%m-%d' if kind == 'daily' else '%Y-%m-%d %H:%M'), 'condition': f.condition, 'temperature_c': f.temperature, 'low_c': f.templow | default(none), 'rain_mm': f.precipitation | default(none), 'wind_kmh': f.wind_speed | default(none)}] %}
             {% endfor %}
-            {{ {'today': now().strftime('%Y-%m-%d'), 'forecast': ns.out} }}
+            {{ {'today': now().strftime('%A %Y-%m-%d'), 'forecast': ns.out} }}
       - stop: Done
         response_variable: result
 

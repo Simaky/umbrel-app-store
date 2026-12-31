@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-echo-assistant
 category: automation
 name: Echo Assistant
-version: "2026.12.4-patch.9"
+version: "2026.12.4-patch.10"
 tagline: A Ukrainian voice assistant with music, weather, news and timers
 icon: https://raw.githubusercontent.com/Simaky/umbrel-app-store/main/simaky-echo-assistant/icon.svg
 description: >-
@@ -56,6 +56,8 @@ description: >-
 releaseNotes: |-
   The assistant tells the weather for any town, not only at home: "Яка погода завтра у Білій Церкві?". There is
   nothing to set up. Towns come from OpenStreetMap and forecasts from Open-Meteo.
+
+  The forecast has the days of the week, so "on Saturday" works too.
 
   If it still says that it doesn't know something instead of searching, copy the new instructions from the README.
 developer: Simaky
