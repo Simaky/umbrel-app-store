@@ -10,7 +10,9 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
+from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integration
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -27,6 +29,10 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# Changed for Echo Assistant, not in Entity Fallback 0.5.0: while this switch is on,
+# engines of cloud integrations are not asked at all.
+LOCAL_ONLY = "input_boolean.echo_local_only"
 
 
 class EngineFailed(Exception):
@@ -115,9 +121,23 @@ class Chain:
 
     def candidates(self) -> list[EngineConfig]:
         """Return the engines to try: healthy ones first, skipped ones last."""
-        healthy = [e for e in self.engines if not self.is_skipped(e.entity_id)]
-        skipped = [e for e in self.engines if self.is_skipped(e.entity_id)]
+        engines = self.engines
+        if self.hass.states.is_state(LOCAL_ONLY, "on"):
+            engines = [e for e in engines if not self._is_cloud(e.entity_id)]
+        healthy = [e for e in engines if not self.is_skipped(e.entity_id)]
+        skipped = [e for e in engines if self.is_skipped(e.entity_id)]
         return healthy + skipped
+
+    def _is_cloud(self, entity_id: str) -> bool:
+        """Return True if the engine sends requests to the internet."""
+        entry = er.async_get(self.hass).async_get(entity_id)
+        if entry is None:
+            return False
+        try:
+            integration = async_get_loaded_integration(self.hass, entry.platform)
+        except IntegrationNotLoaded:
+            return False
+        return (integration.iot_class or "").startswith("cloud")
 
     @callback
     def record_failure(self, engine: EngineConfig, error: str) -> None:

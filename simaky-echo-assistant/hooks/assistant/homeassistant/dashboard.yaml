@@ -112,6 +112,14 @@ views:
             heading: Штучний інтелект
             icon: mdi:creation
             tap_action: &to_ai {action: navigate, navigation_path: /echo-assistant/ai}
+          - &local
+            type: tile
+            entity: input_boolean.echo_local_only
+            color: purple
+            features: [{type: toggle}]
+            features_position: inline
+            tap_action: {action: toggle}
+            grid_options: {columns: full}
           - type: tile
             entity: sensor.echo_gemini_limit
             name: Gemini, денний ліміт
@@ -121,7 +129,7 @@ views:
             tap_action: *to_ai
             grid_options: &full {columns: full}
           - {type: tile, entity: sensor.echo_answered_by, tap_action: *to_ai, grid_options: *full}
-          - {type: tile, entity: sensor.echo_ollama_model, name: Запасна модель, color: purple, tap_action: *to_ai, grid_options: *full}
+          - {type: tile, entity: sensor.echo_ollama_model, name: Локальна модель, color: purple, tap_action: *to_ai, grid_options: *full}
       - type: grid
         cards:
           - type: heading
@@ -168,7 +176,7 @@ views:
 
               |:--|--:|--:|--:|
               {% for model, c in models.items() %}
-              | {{ model | replace('gemini-', '') }} | {{ c.requests }} / {{ limits.get(model, 500) }} | {{ n(c.input_tokens) }} | {{ n(c.output_tokens) }} |
+              | {{ model | replace('models/', '') | replace('gemini-', '') }} | {{ c.requests }} / {{ limits.get(model, 500 if model is search('gemini-3.*lite') else 20) }} | {{ n(c.input_tokens) }} | {{ n(c.output_tokens) }} |
               {% endfor %}
 
               {% else %}Сьогодні ще не було запитів.{% endif %}
@@ -215,14 +223,16 @@ views:
           - type: heading
             heading: Хто відповідає
             icon: mdi:swap-vertical
+          - *local
           - {type: tile, entity: sensor.echo_answered_by, grid_options: *full}
           - type: markdown
-            visibility:
-              - {condition: state, entity: sensor.echo_answered_by, state: Запасна модель}
-            content: >-
-              Gemini не відповідає, тож відповідає запасна модель. Причина:
-              {{ state_attr('sensor.echo_answered_by', 'reason') }}
+            show_empty: false
             grid_options: *full
+            content: >-
+              {% for model in state_attr('sensor.echo_answered_by', 'models') or [] %}
+
+              {{ loop.index }}. {{ '⚠️' if model.error else '✅' }} {{ model.name }}{% if model.error %}: {{ model.error[:160] }}{% endif %}
+              {% endfor %}
           - type: statistics-graph
             title: Запити за днями
             entities:

@@ -60,6 +60,9 @@ releaseNotes: |-
   The numbers of requests and tokens start from zero with this update. Google doesn't say what is left of the limit,
   so the app counts it itself.
 
+  A new switch, "Лише локальний ШІ", keeps all requests away from cloud models: only the ones on your Umbrel answer.
+  Entity Fallback can have any number of models. Put free Gemini models first and Ollama last.
+
   Two themes are included, Catppuccin and Graphite. Choose one in your Home Assistant profile.
 
   To see your graphics card on the dashboard too, look into the README.

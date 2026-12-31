@@ -107,8 +107,8 @@ template:
         state: "{{ (state_attr('sensor.echo_server_status', 'started_at') // 60 * 60) | as_datetime }}"
 
       # Google does not say how much of the free limit is left, so sensor.echo_gemini_requests counts it here.
-      # The limit is per model: the fullest one is shown. 500 a day is what people report for Flash-Lite, and the
-      # real number is known once Google has refused a request.
+      # The limit is per model, and on the free tier it is 500 a day for Flash-Lite 3.x and 20 for the others. The real
+      # one is known once Google has refused a request. The fullest of the big limits is shown: 20 are soon gone.
       - name: Денний ліміт Gemini
         unique_id: echo_gemini_limit
         default_entity_id: sensor.echo_gemini_limit
@@ -120,7 +120,8 @@ template:
           {% set limits = state_attr('sensor.echo_gemini_requests', 'limits') or {} %}
           {% set used = namespace(most=0) %}
           {% for model, count in (state_attr('sensor.echo_gemini_requests', 'models') or {}).items() %}
-            {% set used.most = [used.most, 100 * count.requests / limits.get(model, 500)] | max %}
+            {% set limit = limits.get(model, 500 if model is search('gemini-3.*lite') else 20) %}
+            {% set used.most = [used.most, 100 * count.requests / limit if limit > 20 else 0] | max %}
           {% endfor %}
           {{ [used.most, 100] | min | round(1) }}
       - name: Модель в Ollama
@@ -155,21 +156,30 @@ template:
         state: >-
           {{ {'ok': 'Працює', 'expired': 'Потрібні нові cookie', 'blocked': 'YouTube не віддає звук'}.get(state_attr('sensor.echo_server_status', 'youtube'), 'Невідомо') }}
 
-      # From the chain of agents that Entity Fallback makes
+      # The sensor of the chain of agents that Entity Fallback makes. Its name differs between homes
+      - name: Echo agents
+        unique_id: echo_agents
+        default_entity_id: sensor.echo_agents
+        state: >-
+          {{ (expand(integration_entities('entity_fallback')) | selectattr('domain', 'eq', 'sensor')
+             | selectattr('attributes.primary', 'defined') | selectattr('attributes.primary', 'match', 'conversation')
+             | map(attribute='entity_id') | list + ['none']) | first }}
       - name: Останнім відповідав
         unique_id: echo_answered_by
         default_entity_id: sensor.echo_answered_by
         icon: mdi:head-cog-outline
         state: >-
-          {% set chain = expand(integration_entities('entity_fallback')) | selectattr('domain', 'eq', 'sensor')
-             | selectattr('attributes.primary', 'defined') | selectattr('attributes.primary', 'match', 'conversation') | first | default(none) %}
-          {{ 'Ще ніхто' if not chain or chain.state in ['unknown', 'unavailable']
-             else 'Основна модель' if chain.state == chain.attributes.primary else 'Запасна модель' }}
+          {% set engine = states(states('sensor.echo_agents')) if '.' in states('sensor.echo_agents') else 'unknown' %}
+          {{ 'Ще ніхто' if engine in ['unknown', 'unavailable'] else state_attr(engine, 'friendly_name') or engine }}
         attributes:
-          reason: >-
-            {% set chain = expand(integration_entities('entity_fallback')) | selectattr('domain', 'eq', 'sensor')
-               | selectattr('attributes.primary', 'defined') | selectattr('attributes.primary', 'match', 'conversation') | first | default(none) %}
-            {{ (chain.attributes.engines | first).get('error', '') if chain else '' }}
+          # The models in the order they are asked, and why each one did not answer
+          models: >-
+            {% set chain = states('sensor.echo_agents') %}
+            {% set found = namespace(list=[]) %}
+            {% for engine in (state_attr(chain, 'engines') if '.' in chain else none) or [] %}
+              {% set found.list = found.list + [{'name': state_attr(engine.entity_id, 'friendly_name') or engine.entity_id, 'error': engine.get('error', '')}] %}
+            {% endfor %}
+            {{ found.list }}
 
       # Only wakes up media_player.echo_player: see there
       - name: Echo player updated
@@ -246,6 +256,12 @@ media_player:
     attributes:
       updated: sensor.echo_player_updated
     active_child_template: "{% set p = integration_entities('music_assistant') | select('match', 'media_player') | reject('is_state', 'unavailable') | sort | list %}{{ (p | select('is_state', 'playing') | list + p | select('is_state', 'paused') | list + p + ['media_player.none']) | first }}"
+
+# While it is on, Entity Fallback asks no cloud model: see LOCAL_ONLY in its chain.py
+input_boolean:
+  echo_local_only:
+    name: Лише локальний ШІ
+    icon: mdi:cloud-off-outline
 
 shell_command:
   request_backup: touch /control/backup-now

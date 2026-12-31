@@ -45,7 +45,7 @@ class Log:
 
 def load():
     for name in ("components", "components.conversation.const", "config_entries", "core", "exceptions", "helpers",
-                 "helpers.entity_platform", "helpers.event", "helpers.restore_state", "util"):
+                 "helpers.entity_platform", "helpers.event", "helpers.restore_state", "loader", "util"):
         sys.modules[f"homeassistant.{name}"] = MagicMock()
     sys.modules["homeassistant"] = MagicMock()
     sys.modules["homeassistant.exceptions"].HomeAssistantError = RuntimeError
@@ -94,8 +94,8 @@ def ask(module, *steps: str, spare_fails=False):
         name: NS(available=True, supported_languages="*", async_set_context=lambda _: None, internal_async_process=run)
         for name, run in (("first", first), ("spare", spare))
     }
-    chain = NS(candidates=lambda: [NS(entity_id=n, timeout=5, language=None) for n in agents],
-               is_primary=lambda engine: engine.entity_id == "first",
+    engines = [NS(entity_id=n, timeout=5, language=None) for n in agents]
+    chain = NS(candidates=lambda: engines, engines=engines,
                record_failure=lambda *_: None, record_success=lambda *_: None)
 
     async def run():
@@ -111,8 +111,22 @@ def ask(module, *steps: str, spare_fails=False):
     return asyncio.run(run())
 
 
+def test_local_only() -> None:
+    """With the switch on, only engines of local integrations are asked."""
+    chain_module = sys.modules["entity_fallback.chain"]
+    platforms = {"conversation.gemini": "google", "conversation.gemma": "ollama"}
+    chain_module.er.async_get = lambda _: NS(async_get=lambda entity_id: NS(platform=platforms[entity_id]))
+    chain_module.async_get_loaded_integration = lambda _, platform: NS(iot_class={"google": "cloud_polling", "ollama": "local_polling"}[platform])
+    chain = object.__new__(chain_module.Chain)
+    chain.engines, chain._skip_until = [NS(entity_id=e) for e in platforms], {}
+    for switch, expected in (("off", list(platforms)), ("on", ["conversation.gemma"])):
+        chain.hass = NS(states=NS(is_state=lambda _, state: state == switch), loop=NS(time=lambda: 1))
+        assert [e.entity_id for e in chain.candidates()] == expected
+
+
 if __name__ == "__main__":
     module = load()
+    test_local_only()
     sorry, resume = module._SORRY, module._RESUME
     assert ask(module) == ("answered", ["q"], "spare"), "nothing done: the spare gets the question"
     assert ask(module, "Завтра", " буде") == ("answered", ["q"], "spare"), "a broken answer is not heard"

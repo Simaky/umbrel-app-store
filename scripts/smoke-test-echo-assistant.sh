@@ -112,7 +112,12 @@ wait_for state_is conversation.test_chain unknown
 api "$ha/api/conversation/process" --data '{"text":"Скасуй усі таймери","language":"uk","agent_id":"conversation.test_chain"}' \
   | jq -e '.response.speech.plain.speech == "Активних таймерів немає"'
 api "$ha/api/services/template/reload" --data '{}' >/dev/null
-wait_for state_is sensor.echo_answered_by "Запасна модель"
+wait_for state_is sensor.echo_answered_by "Home Assistant"
+api "$ha/api/states/sensor.echo_answered_by" | jq -e '.attributes.models | length == 2 and .[0].error != ""'
+echo "Checking the switch to local models only."
+api "$ha/api/services/input_boolean/turn_on" --data '{"entity_id":"input_boolean.echo_local_only"}' >/dev/null
+api "$ha/api/conversation/process" --data '{"text":"Скасуй усі таймери","language":"uk","agent_id":"conversation.test_chain"}' \
+  | jq -e '.response.speech.plain.speech == "Активних таймерів немає"'
 
 echo "Checking the backup button."
 touch "$work/before"

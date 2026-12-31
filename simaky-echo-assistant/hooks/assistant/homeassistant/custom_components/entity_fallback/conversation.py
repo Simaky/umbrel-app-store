@@ -88,8 +88,9 @@ class FallbackConversation(ConversationEntity):
     to answer, the next one answers from their results. Otherwise a second agent
     would repeat an action or talk over the first, so the user hears an apology.
 
-    The primary's text is held back until its message is complete, so an answer
+    An agent's text is held back until its message is complete, so an answer
     that breaks off is never heard and the next agent can give a whole one.
+    The last agent has no next one, so its text is passed on at once.
 
     Languages, streaming and features are those of the primary, remembered
     across restarts like the other kinds.
@@ -219,9 +220,9 @@ class FallbackConversation(ConversationEntity):
         spoke = False
         answering = False
         outer = chat_log.delta_listener
-        # Only the primary's: the spare writes slowly, so waiting for its whole
+        # Not the last one's: it is a slow local model, so waiting for its whole
         # answer would be a noticeable pause.
-        hold = self._chain.is_primary(engine)
+        hold = engine.entity_id != self._chain.engines[-1].entity_id
         held: list[dict[str, Any]] = []
 
         def listener(log: ChatLog, delta: dict[str, Any]) -> None:

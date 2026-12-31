@@ -119,7 +119,13 @@ Gemini both hears you and answers, so it needs two spares. Speech recognition is
    - **Entity Fallback**, twice: conversation agents (Gemini, then Ollama) and speech-to-text (Gemini, then onnx-asr)
 3. In **Settings → Voice assistants**, choose the two new entries in your assistant instead of Gemini.
 
-The dashboard shows whether the spare model answered last, and why.
+Every Gemini model has a free limit of its own. So before the switch to Ollama you can use more of them: add a
+conversation agent for each to the Google integration, with the same instructions, and put them into Entity Fallback in
+order, for example `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.6-flash`, then Ollama. Do the same for
+speech-to-text. Gemma on Google's servers is no use here: its limit of 16 000 tokens a minute is one or two questions.
+
+The dashboard shows which model answered last, and why the ones before it didn't. The switch **Лише локальний ШІ** there
+leaves out all cloud models, for speech and for answers. Web search, weather and music still use the internet.
 
 If Gemini stays silent, choose another model in its conversation agent: turn off the recommended settings and pick
 `gemini-3.5-flash-lite`.
@@ -132,9 +138,9 @@ If Gemini stays silent, choose another model in its conversation agent: turn off
 <br>
 
 - **Gemini's limit.** Google doesn't report what is left, so the app counts requests itself, from midnight in
-  California. It assumes 500 a day for each model, which is what people report for Flash-Lite. When Google refuses a
-  request, it names the real limit, and the dashboard uses that from then on. Requests made with the same key outside
-  this app are not counted. Your limits are in [AI Studio](https://aistudio.google.com/rate-limit).
+  California. It assumes 500 a day for each model, the free limit of Flash-Lite. Other models can have far less. When
+  Google refuses a request, it names the real limit, and the dashboard uses that from then on. Requests made with the
+  same key outside this app are not counted. Your limits are in [AI Studio](https://aistudio.google.com/rate-limit).
 - **Themes.** Open your profile in Home Assistant and choose **Catppuccin** or **Graphite**. The **Auto** ones follow
   the light or dark mode of your device.
 - **Graphics card.** Apps can't see it unless umbrelOS gives it to all their services, so the numbers come from
