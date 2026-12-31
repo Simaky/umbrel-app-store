@@ -61,7 +61,7 @@ def load():
     return module
 
 
-def ask(module, *steps: str, spare_fails=False):
+def ask(module, *steps: str, spare_fails=False, spare_empty=0):
     """Asks a chain whose first agent does the steps and then fails, or answers if the last step is "done".
 
     Returns the answer or the error, what the spare was asked, and the text the user heard.
@@ -77,6 +77,9 @@ def ask(module, *steps: str, spare_fails=False):
             elif step == "result":
                 log.content.append(ToolResult("1"))
                 log.delta_listener(log, {"role": "tool_result"})
+            elif step == "empty":
+                log.content.append(Assistant(""))
+                return NS(response=NS(response_type="ok", error_code=None))
             elif step == "done":
                 return NS(response=NS(response_type="ok", error_code=None))
             else:
@@ -85,6 +88,9 @@ def ask(module, *steps: str, spare_fails=False):
 
     async def spare(request):
         heard.append(request.text)
+        if len(heard) <= spare_empty:
+            log.content += [Assistant(tool_calls=[NS(id="2")]), ToolResult("2"), Assistant("")]
+            return NS(response=NS(response_type="ok", error_code=None))
         log.delta_listener(log, {"content": "spare"})
         if spare_fails:
             raise RuntimeError("no model")
@@ -95,7 +101,7 @@ def ask(module, *steps: str, spare_fails=False):
         for name, run in (("first", first), ("spare", spare))
     }
     engines = [NS(entity_id=n, timeout=5, language=None) for n in agents]
-    chain = NS(candidates=lambda: engines, engines=engines,
+    chain = NS(candidates=lambda: list(engines), engines=engines,
                record_failure=lambda *_: None, record_success=lambda *_: None)
 
     async def run():
@@ -136,4 +142,7 @@ if __name__ == "__main__":
     assert ask(module, "tool") == (sorry, [], ""), "a tool without a result may still have acted"
     assert ask(module, "Завтра", spare_fails=True) == (sorry, ["q"], "spare"), "no English error is spoken"
     assert ask(module, "Завтра", " буде", "done") == ("answered", [], "Завтра буде"), "a whole answer is heard"
+    assert ask(module, "tool", "result", "empty") == ("answered", [resume], "spare"), "silence is not an answer"
+    assert ask(module, spare_empty=1) == ("answered", ["q", resume], "spare"), "a silent last one is asked again"
+    assert ask(module, spare_empty=2) == (sorry, ["q", resume], ""), "but only once"
     print("ok")

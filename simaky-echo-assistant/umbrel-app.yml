@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-echo-assistant
 category: automation
 name: Echo Assistant
-version: "2026.12.4-patch.13"
+version: "2026.12.4-patch.14"
 tagline: A Ukrainian voice assistant with music, weather, news and timers
 icon: https://raw.githubusercontent.com/Simaky/umbrel-app-store/main/simaky-echo-assistant/icon.svg
 description: >-
@@ -54,6 +54,8 @@ description: >-
 
   This app is not affiliated with Amazon.
 releaseNotes: |-
+  The assistant no longer stays silent when a model finds nothing useful: it is asked again for an answer.
+
   Asked about the weather at home today, tomorrow or the day after, the assistant answers at once, without a model.
 
   Fixes the table of Gemini models on the new dashboard, and cut-off names.

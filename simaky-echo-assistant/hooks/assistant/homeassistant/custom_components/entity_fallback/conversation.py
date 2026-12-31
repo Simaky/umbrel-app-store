@@ -70,14 +70,17 @@ class _Failed(Exception):
     `safe` says whether it failed before doing anything: only then may the
     next agent be given the same request. `resume` says that its tools finished
     and only the answer is missing, which the next agent can give from their
-    results.
+    results. `empty` says that it answered without a word.
     """
 
-    def __init__(self, reason: str, safe: bool, *, resume: bool = False) -> None:
+    def __init__(
+        self, reason: str, safe: bool, *, resume: bool = False, empty: bool = False
+    ) -> None:
         """Describe the failure."""
         super().__init__(reason)
         self.safe = safe
         self.resume = resume
+        self.empty = empty
 
 
 class FallbackConversation(ConversationEntity):
@@ -187,7 +190,8 @@ class FallbackConversation(ConversationEntity):
         chain = self._chain
         errors: list[str] = []
         request = user_input
-        for engine in chain.candidates():
+        engines = chain.candidates()
+        for engine in engines:
             try:
                 result = await self._async_try_engine(engine, request, chat_log)
             except _Failed as err:
@@ -197,6 +201,10 @@ class FallbackConversation(ConversationEntity):
                     request = replace(user_input, text=_RESUME)
                 elif not err.safe:
                     break
+                # Changed for Echo Assistant: a small model at times says nothing
+                # after a tool found nothing useful. The last one is asked once more.
+                if err.empty and engine is engines[-1] and engines.count(engine) == 1:
+                    engines.append(engine)
                 continue
             chain.record_success(engine)
             return result
@@ -286,14 +294,16 @@ class FallbackConversation(ConversationEntity):
                 and isinstance(added[-1], ToolResultContent)
             )
 
-        def failed(reason: str, *, stopped: bool = True) -> _Failed:
+        def failed(
+            reason: str, *, stopped: bool = True, empty: bool = False
+        ) -> _Failed:
             # An agent that is still running could yet call a tool.
             safe = stopped and untouched()
             if safe:
                 # Leave no trace of the failed agent for the next one to read.
                 del chat_log.content[start:]
             resume = stopped and not safe and tools_finished()
-            return _Failed(reason, safe, resume=resume)
+            return _Failed(reason, safe, resume=resume, empty=empty)
 
         entity.async_set_context(user_input.context)
         request = replace(
@@ -343,6 +353,15 @@ class FallbackConversation(ConversationEntity):
             # errors (nothing matched, no such device) are answers.
             speech = response.speech.get("plain", {}).get("speech")
             raise failed(speech or "agent returned an error")
+        added = chat_log.content[start:]
+        if (
+            added
+            and isinstance(added[-1], AssistantContent)
+            and not (added[-1].content or "").strip()
+            and not added[-1].tool_calls
+        ):
+            del chat_log.content[-1]
+            raise failed("empty answer", empty=True)
         pass_on()
         return result
 
