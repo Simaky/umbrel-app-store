@@ -246,7 +246,7 @@ template:
         state_class: measurement
         unit_of_measurement: "°C"
         availability: "{% set e = (state_attr('sensor.echo_satellite', 'entities') or []) | select('search', '_ambient_temperature$') | first | default('none') %}{{ states(e) | is_number if '.' in e else false }}"
-        state: "{% set e = (state_attr('sensor.echo_satellite', 'entities') or []) | select('search', '_ambient_temperature$') | first | default('none') %}{{ states(e) | round(1) }}"
+        state: "{% set e = (state_attr('sensor.echo_satellite', 'entities') or []) | select('search', '_ambient_temperature$') | first | default('none') %}{{ states(e) | round(1, default=none) }}"
       - name: Speaker Wi-Fi signal
         unique_id: echo_speaker_wifi
         default_entity_id: sensor.echo_speaker_wifi
@@ -254,7 +254,7 @@ template:
         state_class: measurement
         unit_of_measurement: dBm
         availability: "{% set e = (state_attr('sensor.echo_satellite', 'entities') or []) | select('search', '_wi_fi_signal$') | first | default('none') %}{{ states(e) | is_number if '.' in e else false }}"
-        state: "{% set e = (state_attr('sensor.echo_satellite', 'entities') or []) | select('search', '_wi_fi_signal$') | first | default('none') %}{{ states(e) | round(0) }}"
+        state: "{% set e = (state_attr('sensor.echo_satellite', 'entities') or []) | select('search', '_wi_fi_signal$') | first | default('none') %}{{ states(e) | round(0, default=none) }}"
 
       # Only wakes up media_player.echo_player: see there
       - name: Echo player updated
