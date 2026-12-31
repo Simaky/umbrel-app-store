@@ -160,7 +160,9 @@ template:
       - name: Echo agents
         unique_id: echo_agents
         default_entity_id: sensor.echo_agents
+        # now() makes it look again every minute: the chain is gone for a moment when its settings are changed
         state: >-
+          {% set _ = now() %}
           {{ (expand(integration_entities('entity_fallback')) | selectattr('domain', 'eq', 'sensor')
              | selectattr('attributes.primary', 'defined') | selectattr('attributes.primary', 'match', 'conversation')
              | map(attribute='entity_id') | list + ['none']) | first }}
