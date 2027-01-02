@@ -2,7 +2,7 @@ manifestVersion: 1
 id: simaky-lampac
 category: media
 name: Lampac
-version: "1.94.1"
+version: "2.0.0"
 tagline: Watch movies, series and anime from online sources and torrents, without downloading
 icon: https://raw.githubusercontent.com/yumata/lampa/main/img/icons/android/android-launchericon-512-512.png
 description: >-
@@ -44,51 +44,51 @@ description: >-
 
   ⚠️ If your TV can't find umbrel.local, use your Umbrel's IP address instead.
 releaseNotes: |-
-  Lampac 1.94.1 with TorrServer MatriX.153, Jackett v0.25.388-ls83.
+  Lampac 2.0.0 with TorrServer MatriX.153, Jackett v0.25.407-ls84.
 
-  Lampac 1.94.1:
+  Lampac 2.0.0:
   ## What's Changed
-  * security(proxy): check the destination address at connect time by @immisterio in https://github.com/lampac-nextgen/lampac/pull/419
-  * fix(proxy): return an error status when the upstream fails by @immisterio in https://github.com/lampac-nextgen/lampac/pull/441
-  * fix(Lift): use the advertised address for DASH segments by @immisterio in https://github.com/lampac-nextgen/lampac/pull/442
+  * fix(Lift): use player CDN URLs for DASH and proxied HLS segments by @arabianq in https://github.com/lampac-nextgen/lampac/pull/443
 
 
-  **Full Changelog**: https://github.com/lampac-nextgen/lampac/compare/1.94.0...1.94.1
+  **Full Changelog**: https://github.com/lampac-nextgen/lampac/compare/1.94.1...2.0.0
 
-  https://github.com/lampac-nextgen/lampac/releases/tag/1.94.1
+  https://github.com/lampac-nextgen/lampac/releases/tag/2.0.0
 
-  Jackett v0.25.388-ls83:
+  Jackett v0.25.407-ls84:
   **CI Report:**
 
-  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.388-ls83/index.html
+  https://ci-tests.linuxserver.io/linuxserver/jackett/v0.25.407-ls84/index.html
 
   **LinuxServer Changes:**
 
-  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.360-ls82...v0.25.388-ls83
+  **Full Changelog**: https://github.com/linuxserver/docker-jackett/compare/v0.25.388-ls83...v0.25.407-ls84
 
   **Remote Changes:**
 
 
   ## Changes:
 
-  * 5d40d9a51150aa642b0fee70d8ffcc11f64ddfa7 52bt: new domains
-  * 44b985a046d9a92ab879c3076a8179d802c895cc 97d: add official mirrors (#17390)
-  * 11a6543f7dddbe1b5016f55cfd24819700a3cd28 libble: tidyup
-  * b0d01874b84c56850bdb5c8a773695ce4413a668 httpclient: increase timeout to flaresolverr's max timeout if greater than default (#17393)
-  * d98e8dec35e414b280d11907635679a802603b3b world-torrent: update cat
-  * ef9869aec934fa3bb5cb904836017cbcb9016c08 magnetcat: new alt domains
-  * 11a09168ee59c271d082466af0b8b47fcd995e0b tamilmv: new TLD
-  * d58e4117d32a226a02b17a4b48d77dbdf9672470 bluebird: update freeleech flags and add config info about Premier theme required. resolves #17387
-  * 5c86656737e4a5ae3327100abdcf9080345b7a67 update pull request template
-  * f7b57f590831575cec7d8da4299bee7e2a54ebcf libble: switch to API (#17392)
+  * 615c744175e0b17acdf06f94ddd75e4e03b63fe4 retrotoon: when not t=movie or t=tvsearch then use t=search resolves #17399
+  * e9ae0b4830031c7bba72a2f04ecc827fdd438540 Update DateTimeUtilTests.cs
+  * 6467daf76ff2840f3fe3ca71a3a3e234e56fe7e3 Update CardigannIndexerHtmlTests.cs
+  * 25752bcfae753fb18751fbce840dab8e219bb3d2 krazyzone: ypdate cat, drop exp CA
+  * ece43857455d207adc84fb161ef098aa926e2eb1 add krazyzone-api resolves #12623
+  * 302ac0fc33385d95a63ad8ed45d205db020c309a add fyqtracker a French site. resolves #17397
+  * 8e7fba6029e76f352754530e7fcd99d948041710 Update seeduction.yml
+  * 986664af3e4fd60d1fd57222b02253a9ce1fe9f2 Rename Seeduction.yml to seeduction.yml (#17398)
+  * a503f4436f74602237e16eee8e61eb06cb30b9e2 Update Seeduction.yml
+  * 785a26911862aa7bd40fbf77e399aa659bfa07af Update Seeduction.yml
   <details><summary><b>See More</b></summary>
 
-  * 9a877bfa7bfa42818e2650a72e6925f979a66ca2 orpheus: increase rate limit to 10s (#17391)
-  * 8246eb78bfb58e4b87e397a59d3123fbffae9f5c update schema docs (#17388)
+  * 76b26775db99f06998099fb6a22eb9b1f573119a seeduction: oops, wrong version. resolves #17396
+  * b5aa3d9ce04707571ee6119ca61bcf8794a65573 btdirectory: new alt TLD
+  * 599ad9949a0b387b4cc15bfbbe1f50840ab34147 add seeduction a French site. resolves #17396
+  * a098c4c52c6d1a0ea00383934796ae25d33e6c7e opencd: update selectors resolves #11524
+  * bbe25d42bd040ac16911de2c156c34aac463627c novapt-api: oops
+  ...
 
-  This list of changes was [auto generated](https://dev.azure.com/Jackett/Jackett/_build/results?buildId=17995&view=logs).</details>
-
-  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.388-ls83
+  https://github.com/linuxserver/docker-jackett/releases/tag/v0.25.407-ls84
 developer: Lampac NextGen
 website: https://lampac.dev
 dependencies: []
